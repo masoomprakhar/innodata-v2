@@ -10,7 +10,7 @@ export default defineConfig({
   },
   webServer: [
     { command: 'uv run --no-sync uvicorn apps.api.main:app --host 127.0.0.1 --port 8000', url: 'http://127.0.0.1:8000/api/health',
-      env: { TERRAFORGE_DATABASE_URL: 'sqlite://' }, timeout: 60_000 },
+      env: { TERRAFORGE_DATABASE_URL: 'sqlite://', TERRAFORGE_DATASETS_DIR: `.cache/playwright-datasets-${process.pid}` }, timeout: 60_000 },
     { command: 'npm run start', url: 'http://127.0.0.1:3000', timeout: 60_000 },
   ],
 });

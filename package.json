@@ -10,5 +10,6 @@
     "typecheck": "npm run typecheck -w @terraforge/web",
     "test:browser": "playwright test"
   },
+  "dependencies": { "playwright": "^1.58.0" },
   "devDependencies": { "@playwright/test": "^1.58.0" }
 }

@@ -1,6 +1,6 @@
 # TerraForge
 
-TerraForge is a local research workspace for procedural disaster environments and Physical AI. Step 1 provides an interactive, deterministic flood simulator with three presets, authoritative Python metrics, and saved scenarios.
+TerraForge is a local research workspace for procedural disaster environments and Physical AI. It includes an interactive, deterministic flood simulator and a Visual Task Factory for synchronized synthetic observations and verified questions.
 
 ## Run locally
 
@@ -41,3 +41,13 @@ npm run test:browser
 Playwright starts both servers and uses a temporary in-memory database. Keep ports 3000 and 8000 free during the browser test. Set `TERRAFORGE_BROWSER_CHANNEL=chrome` to run against an installed Google Chrome instead. On PowerShell, use `$env:TERRAFORGE_BROWSER_CHANNEL = 'chrome'`.
 
 World Studio is experimental and unsuitable for real emergency forecasting.
+
+## Visual Task Factory
+
+Install the headless browser once with `npx playwright install chromium`. When using installed Chrome, set `TERRAFORGE_BROWSER_CHANNEL=chrome` in the API server’s environment before starting it. The API launches a local capture worker against the running web app. Software WebGL is the default. Set `TERRAFORGE_CAPTURE_GPU=1` to try the browser’s native graphics path.
+
+Open [Visual Task Factory](http://127.0.0.1:3000/visual-task-factory). Select your presets, viewpoint and question filters, then generate a dataset. Review frames as they complete, switch sensor modalities, or try the human challenge. Generation History supports reopening saved jobs. Interrupted jobs can resume from verified frames.
+
+Use `uv run python -m scripts.sample_dataset` with both services running to regenerate the reference sample, or `uv run python -m scripts.sample_dataset --verify-only` to validate the bundled archive. See [dataset format](docs/visual-task-factory.md) for the file contract and evidence rules.
+
+[Reference dataset ZIP](docs/sample/terraforge-reference.zip) · [Visual Task Factory screenshot](docs/screenshots/visual-task-factory.png)

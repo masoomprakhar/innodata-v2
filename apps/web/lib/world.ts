@@ -53,7 +53,8 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
   });
   if (!response.ok) {
     const data = await response.json().catch(() => null);
-    throw new Error(typeof data?.detail === 'string' ? data.detail : `Request failed (${response.status})`);
+    const issue = Array.isArray(data?.detail) ? data.detail[0]?.msg : data?.detail;
+    throw new Error(typeof issue === 'string' ? issue : `Request failed (${response.status})`);
   }
   return response.status === 204 ? undefined as T : response.json();
 }

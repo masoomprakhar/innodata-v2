@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { useRouter } from 'next/navigation';
 import {
   Activity, AlertTriangle, ArrowDownToLine, Box, Camera, ChevronDown, ChevronRight, CloudRain, Crosshair,
   Database, FlaskConical, FolderOpen, Gauge, History, Layers3, Maximize, Mountain, Orbit, Pause, Play,
@@ -45,6 +46,7 @@ const sessionKey = 'terraforge-active-world';
 function labelError(error: unknown) { return error instanceof Error ? error.message : 'The simulation request failed.'; }
 
 export default function Studio() {
+  const router = useRouter();
   const { world, playing, mode, altitude, comparison, labels, resetView, set } = useStudio();
   const [active, setActive] = useState('World Studio');
   const [preset, setPreset] = useState<Preset | null>(null);
@@ -265,7 +267,11 @@ export default function Studio() {
 
     <div className="workbench">
       <nav className="rail" aria-label="Workspace modules">
-        {modules.map(({ name: title, icon: Icon }) => <button type="button" key={title} title={title} aria-label={title} aria-current={active === title ? 'page' : undefined} onClick={() => setActive(title)}><Icon size={19} strokeWidth={1.7} /></button>)}
+        {modules.map(({ name: title, icon: Icon }) => <button type="button" key={title} title={title} aria-label={title} aria-current={active === title ? 'page' : undefined} onClick={() => {
+          if (title === 'Visual Task Factory') router.push('/visual-task-factory');
+          else if (title === 'Dataset Explorer') router.push('/visual-task-factory?view=history');
+          else setActive(title);
+        }}><Icon size={19} strokeWidth={1.7} /></button>)}
       </nav>
 
       <aside className="parameters panel" aria-label="Environment configuration">

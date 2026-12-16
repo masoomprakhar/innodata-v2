@@ -15,7 +15,7 @@ flowchart LR
 ## Repository boundaries
 
 - `apps/api` owns HTTP, WebSocket subscriptions, active world lifetimes, and persisted scenario metadata.
-- `packages/simulation` owns Pydantic schemas, deterministic generation, simulation clock, and derived metrics. `packages/task_factory`, `packages/agents`, `packages/evaluation`, and `packages/datasets` reserve the interfaces for later phases.
+- `packages/simulation` owns Pydantic schemas, deterministic generation, simulation clock, and derived metrics. `packages/task_factory` derives visual ground truth and questions. `packages/datasets` owns capture scheduling and export. `packages/evaluation` validates and scores predictions. `packages/agents` is reserved for the robot-learning phase.
 - `apps/web` owns the interactive workspace, placement of the camera, procedural visual meshes, and presentation. Zustand holds client-side interaction state. Recharts renders the actual depth histogram.
 - `scripts/export_schema.py` exports the versioned Pydantic world and state contracts to `configs/`. The TypeScript projections used by the renderer are in `apps/web/lib/world.ts`.
 
@@ -40,6 +40,27 @@ The riverbed and banks come from a seeded channel plus smoothed elevation noise.
 `POST /api/worlds` creates an active world. `GET` and `DELETE /api/worlds/{id}` fetch or delete it. `POST .../step`, `POST .../reset`, and `PATCH .../parameters` change state. The `/state` and `/metrics` suffixes expose smaller results, and `/ws/simulation/{id}` emits versioned state snapshots on revision changes. `POST .../save` records the configuration, initial configuration, and elapsed time. `GET /api/scenarios`, `POST /api/scenarios/{id}/load`, and `DELETE /api/scenarios/{id}` list, restore, and delete persisted snapshots. Loading recomputes the layout and metrics and creates a new active world.
 
 Active worlds are process-local and protected by a lock. Run one API worker for Step 1. SQLite is the default persistent store. The SQLAlchemy models use portable column types for a future PostgreSQL deployment, which still requires a driver and deployment testing. `TERRAFORGE_DATABASE_URL` sets the API database URL. `TERRAFORGE_API_ORIGIN` sets the Next.js server API target and `NEXT_PUBLIC_TERRAFORGE_WS_ORIGIN` sets the browser WebSocket target. The defaults are loopback services on ports 3000 and 8000.
+
+## Step 2 capture and verification
+
+```mermaid
+flowchart LR
+    Config[Factory job] --> Python[Seeded Python simulation]
+    Python --> Worker[Playwright and shared Three.js scene]
+    Worker --> Frames[RGB, depth and masks]
+    Frames --> Verifier[Python mask and graph verification]
+    Python --> Verifier
+    Verifier --> Questions[Model-facing questions]
+    Verifier --> Truth[Separate answers and annotations]
+    Questions --> Export[Dataset exports]
+    Truth --> Export
+```
+
+The API starts one renderer job at a time. Each job owns an isolated disk directory and a headless browser page. The worker receives immutable world snapshots over stdin and returns PNG readbacks over stdout. It uses the same mesh components as World Studio and freezes water animation at the authoritative simulation timestamp. The RGB pass and the raw sensor pass use the same camera and geometry. The raw pass writes IDs and camera-space depth to separate render-target attachments with antialiasing, lighting, color transforms, and postprocessing disabled. Label textures use rows of bounded width so dense instance groups fit WebGL texture limits. Python decodes the plain RGBA bytes, checks pixel alignment, computes counts and boxes, and converts millimeter depth to meters.
+
+The worker uses `TERRAFORGE_CAPTURE_ORIGIN` to locate the web app and `TERRAFORGE_BROWSER_CHANNEL` to select an installed Chromium browser. `TERRAFORGE_DATASETS_DIR` controls the job store. The default worker processes one job with three available queue slots. Resume skips frames with committed annotations and rebuilds unfinished exports. Jobs have frame count and storage bounds. Run a single API process per job-store directory.
+
+See [Visual Task Factory dataset format](docs/visual-task-factory.md) for observation scope, split isolation, export details, and limitations.
 
 ## Render implementation and limits
 
