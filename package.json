@@ -1,0 +1,14 @@
+{
+  "name": "terraforge",
+  "private": true,
+  "workspaces": ["apps/web"],
+  "scripts": {
+    "dev": "npm run dev -w @terraforge/web",
+    "build": "npm run build -w @terraforge/web",
+    "start": "npm run start -w @terraforge/web",
+    "lint": "npm run lint -w @terraforge/web",
+    "typecheck": "npm run typecheck -w @terraforge/web",
+    "test:browser": "playwright test"
+  },
+  "devDependencies": { "@playwright/test": "^1.58.0" }
+}

@@ -1,0 +1,46 @@
+# TerraForge Step 1 architecture
+
+```mermaid
+flowchart LR
+    Studio[Next.js World Studio] -->|HTTP requests| API[FastAPI]
+    API -->|versioned world and metrics| Studio
+    API -->|WebSocket state revisions| Studio
+    API --> Engine[Python simulation]
+    Engine --> Layout[Seeded terrain and objects]
+    Engine --> Flood[Connected flood and road graph]
+    API --> Storage[SQLAlchemy scenario store]
+    Studio --> Render[Three.js via React Three Fiber]
+```
+
+## Repository boundaries
+
+- `apps/api` owns HTTP, WebSocket subscriptions, active world lifetimes, and persisted scenario metadata.
+- `packages/simulation` owns Pydantic schemas, deterministic generation, simulation clock, and derived metrics. `packages/task_factory`, `packages/agents`, `packages/evaluation`, and `packages/datasets` reserve the interfaces for later phases.
+- `apps/web` owns the interactive workspace, placement of the camera, procedural visual meshes, and presentation. Zustand holds client-side interaction state. Recharts renders the actual depth histogram.
+- `scripts/export_schema.py` exports the versioned Pydantic world and state contracts to `configs/`. The TypeScript projections used by the renderer are in `apps/web/lib/world.ts`.
+
+## Spatial and time contract
+
+The scene is right-handed and Y-up. X increases east, Z increases south, and 0 m Y is the river reference datum. The origin is at the center of the 640 × 512 m map. The terrain starts at (−320, −256) in X/Z and is sampled at the centers of 8 m cells in row-major order. Row increases south and column increases east. Mesh heights interpolate those samples for visualization. Building yaw rotates around +Y. Three.js cameras share the same coordinate system. Their local −Z axis points forward and camera transform matrices use Three.js column-major storage. The orbit, satellite, and drone presets position and aim perspective cameras over the same world. The drone camera is a viewpoint for this phase.
+
+Simulation time begins at 0 seconds. A step advances by the submitted duration multiplied by simulation speed. The browser controls playback and uses authoritative state revisions to synchronize updates. The `hour` setting controls daylight independently. The state reserves versioned empty agent and sensor arrays for subsequent phases.
+
+## Flood assumptions and thresholds
+
+The riverbed and banks come from a seeded channel plus smoothed elevation noise. A uniform water plane extends to cells below its surface reachable from river source cells through four cardinal neighbors. The water surface is `min(14, water_level + elapsed × rain × 0.018)`, rounded to millimeters. Rain applies a simplified constant contribution across the elapsed interval. This model omits water velocity, hydrographs, drainage, and physical rainfall runoff.
+
+- Land cells have ground elevation greater than 0 m. Flooded area is the count of wet land cells × 64 m². The depth histogram counts wet land cells in the 0–0.25, 0.25–0.5, 0.5–1, 1–2, and 2+ m ranges.
+- A building is affected when a positive-area intersection exists between its rotated footprint and a wet cell at least 0.15 m deep. The inspector reports the deepest qualifying intersecting cell.
+- A road segment is inundated when a sample every 4 m or less has at least 0.25 m local ground-water depth. Bridges use water depth above the interpolated deck with the same threshold and require connected water underneath. The road graph removes inundated edges and counts connected components, including isolated intersections.
+- A shelter is accessible when it is dry and its nearest intersection is in a passable road component with at least one edge and a boundary entry point within 48 m of the map edge.
+- The comparison uses the active layout at a 0 m baseline and the current simulated surface. Reference river water remains in the baseline.
+
+## API and persistence
+
+`POST /api/worlds` creates an active world. `GET` and `DELETE /api/worlds/{id}` fetch or delete it. `POST .../step`, `POST .../reset`, and `PATCH .../parameters` change state. The `/state` and `/metrics` suffixes expose smaller results, and `/ws/simulation/{id}` emits versioned state snapshots on revision changes. `POST .../save` records the configuration, initial configuration, and elapsed time. `GET /api/scenarios`, `POST /api/scenarios/{id}/load`, and `DELETE /api/scenarios/{id}` list, restore, and delete persisted snapshots. Loading recomputes the layout and metrics and creates a new active world.
+
+Active worlds are process-local and protected by a lock. Run one API worker for Step 1. SQLite is the default persistent store. The SQLAlchemy models use portable column types for a future PostgreSQL deployment, which still requires a driver and deployment testing. `TERRAFORGE_DATABASE_URL` sets the API database URL. `TERRAFORGE_API_ORIGIN` sets the Next.js server API target and `NEXT_PUBLIC_TERRAFORGE_WS_ORIGIN` sets the browser WebSocket target. The defaults are loopback services on ports 3000 and 8000.
+
+## Render implementation and limits
+
+Trees, roofs, building bodies, crops, and road details use instanced geometry. The terrain and water render in single meshes per layer. Water depth and connectivity come directly from the API. The GPU shader animates a visual ripple pattern. The built-in presets represent fictional sites. Rendering cost scales with the number of instances and simultaneous viewports. The bounded scene uses fixed geometry detail for Step 1. All visuals are procedural and all fonts are bundled via npm.

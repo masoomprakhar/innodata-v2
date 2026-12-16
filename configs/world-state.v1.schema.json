@@ -1,0 +1,246 @@
+{
+  "$defs": {
+    "Flood": {
+      "additionalProperties": false,
+      "properties": {
+        "surface": {
+          "title": "Surface",
+          "type": "number"
+        },
+        "depths": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Depths",
+          "type": "array"
+        },
+        "affected": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Affected",
+          "type": "object"
+        },
+        "inundated": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Inundated",
+          "type": "array"
+        },
+        "accessible": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Accessible",
+          "type": "array"
+        },
+        "metrics": {
+          "$ref": "#/$defs/Metrics"
+        }
+      },
+      "required": [
+        "surface",
+        "depths",
+        "affected",
+        "inundated",
+        "accessible",
+        "metrics"
+      ],
+      "title": "Flood",
+      "type": "object"
+    },
+    "Metrics": {
+      "additionalProperties": false,
+      "properties": {
+        "flooded_land_percent": {
+          "title": "Flooded Land Percent",
+          "type": "number"
+        },
+        "flooded_land_m2": {
+          "title": "Flooded Land M2",
+          "type": "number"
+        },
+        "land_m2": {
+          "title": "Land M2",
+          "type": "number"
+        },
+        "affected_buildings": {
+          "title": "Affected Buildings",
+          "type": "integer"
+        },
+        "total_buildings": {
+          "title": "Total Buildings",
+          "type": "integer"
+        },
+        "inundated_roads": {
+          "title": "Inundated Roads",
+          "type": "integer"
+        },
+        "total_roads": {
+          "title": "Total Roads",
+          "type": "integer"
+        },
+        "road_components": {
+          "title": "Road Components",
+          "type": "integer"
+        },
+        "accessible_shelters": {
+          "title": "Accessible Shelters",
+          "type": "integer"
+        },
+        "total_shelters": {
+          "title": "Total Shelters",
+          "type": "integer"
+        },
+        "max_depth": {
+          "title": "Max Depth",
+          "type": "number"
+        },
+        "depth_distribution": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Depth Distribution",
+          "type": "array"
+        }
+      },
+      "required": [
+        "flooded_land_percent",
+        "flooded_land_m2",
+        "land_m2",
+        "affected_buildings",
+        "total_buildings",
+        "inundated_roads",
+        "total_roads",
+        "road_components",
+        "accessible_shelters",
+        "total_shelters",
+        "max_depth",
+        "depth_distribution"
+      ],
+      "title": "Metrics",
+      "type": "object"
+    },
+    "Parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "water_level": {
+          "default": 3.8,
+          "maximum": 12,
+          "minimum": 0,
+          "title": "Water Level",
+          "type": "number"
+        },
+        "rain": {
+          "default": 0.25,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Rain",
+          "type": "number"
+        },
+        "fog": {
+          "default": 0.12,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Fog",
+          "type": "number"
+        },
+        "hour": {
+          "default": 15,
+          "maximum": 24,
+          "minimum": 0,
+          "title": "Hour",
+          "type": "number"
+        },
+        "density": {
+          "default": 0.62,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Density",
+          "type": "number"
+        },
+        "elevation": {
+          "default": 1,
+          "maximum": 2,
+          "minimum": 0.5,
+          "title": "Elevation",
+          "type": "number"
+        },
+        "speed": {
+          "default": 1,
+          "maximum": 8,
+          "minimum": 0.25,
+          "title": "Speed",
+          "type": "number"
+        }
+      },
+      "title": "Parameters",
+      "type": "object"
+    },
+    "WorldConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "preset": {
+          "default": "village",
+          "enum": [
+            "village",
+            "urban",
+            "floodplain"
+          ],
+          "title": "Preset",
+          "type": "string"
+        },
+        "seed": {
+          "default": 240517,
+          "maximum": 4294967295,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "parameters": {
+          "$ref": "#/$defs/Parameters"
+        }
+      },
+      "title": "WorldConfig",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "revision": {
+      "title": "Revision",
+      "type": "integer"
+    },
+    "config": {
+      "$ref": "#/$defs/WorldConfig"
+    },
+    "elapsed": {
+      "title": "Elapsed",
+      "type": "number"
+    },
+    "flood": {
+      "$ref": "#/$defs/Flood"
+    }
+  },
+  "required": [
+    "id",
+    "revision",
+    "config",
+    "elapsed",
+    "flood"
+  ],
+  "title": "WorldState",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

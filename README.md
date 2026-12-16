@@ -1,0 +1,43 @@
+# TerraForge
+
+TerraForge is a local research workspace for procedural disaster environments and Physical AI. Step 1 provides an interactive, deterministic flood simulator with three presets, authoritative Python metrics, and saved scenarios.
+
+## Run locally
+
+Install Node.js 22 or later, npm, Python 3.12–3.14, and uv. From the project root, install both lockfiles and start the API.
+
+```text
+uv sync --locked
+npm ci
+uv run uvicorn apps.api.main:app --host 127.0.0.1 --port 8000
+```
+
+Start the web app in a second terminal.
+
+```text
+npm run dev
+```
+
+Open [World Studio](http://127.0.0.1:3000). The [API reference](http://127.0.0.1:8000/docs) lists the versioned models and route payloads. The demo runs locally with procedural geometry and a bundled font. A WebGL 2-capable browser displays the scene. Software rendering works for browser tests.
+
+[World Studio screenshot](docs/screenshots/world-studio.png) · [Flood comparison screenshot](docs/screenshots/flood-comparison.png)
+
+## Use World Studio
+
+Choose a preset, adjust the water level, and watch the flooded-land and road metrics. Change the seed and regenerate to create a reproducible layout. Drag to orbit, scroll to zoom, or switch to Satellite or Drone. Pick a building in the viewport or inspector. The comparison view shows the same scene at both the river baseline and the current water level. Use the timeline to step, play, pause, or reset. Use Save scenario and Scenarios to persist and restore work. Export downloads a JSON snapshot with terrain, configuration, and metrics.
+
+## Verify
+
+```text
+uv run pytest
+uv run ruff check apps packages tests scripts
+npm run lint
+npm run typecheck
+npm run build
+npx playwright install chromium
+npm run test:browser
+```
+
+Playwright starts both servers and uses a temporary in-memory database. Keep ports 3000 and 8000 free during the browser test. Set `TERRAFORGE_BROWSER_CHANNEL=chrome` to run against an installed Google Chrome instead. On PowerShell, use `$env:TERRAFORGE_BROWSER_CHANNEL = 'chrome'`.
+
+World Studio is experimental and unsuitable for real emergency forecasting.

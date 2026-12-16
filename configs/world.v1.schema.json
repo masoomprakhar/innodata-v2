@@ -1,0 +1,673 @@
+{
+  "$defs": {
+    "Agent": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "position": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Position",
+          "type": "array"
+        },
+        "yaw": {
+          "title": "Yaw",
+          "type": "number"
+        },
+        "sensors": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Sensors",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "position",
+        "yaw",
+        "sensors"
+      ],
+      "title": "Agent",
+      "type": "object"
+    },
+    "Building": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "house",
+            "apartment",
+            "hospital",
+            "shelter",
+            "barn"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "x": {
+          "title": "X",
+          "type": "number"
+        },
+        "z": {
+          "title": "Z",
+          "type": "number"
+        },
+        "width": {
+          "title": "Width",
+          "type": "number"
+        },
+        "length": {
+          "title": "Length",
+          "type": "number"
+        },
+        "height": {
+          "title": "Height",
+          "type": "number"
+        },
+        "base": {
+          "title": "Base",
+          "type": "number"
+        },
+        "yaw": {
+          "title": "Yaw",
+          "type": "number"
+        },
+        "style": {
+          "title": "Style",
+          "type": "integer"
+        },
+        "node": {
+          "title": "Node",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "x",
+        "z",
+        "width",
+        "length",
+        "height",
+        "base",
+        "yaw",
+        "style",
+        "node"
+      ],
+      "title": "Building",
+      "type": "object"
+    },
+    "Flood": {
+      "additionalProperties": false,
+      "properties": {
+        "surface": {
+          "title": "Surface",
+          "type": "number"
+        },
+        "depths": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Depths",
+          "type": "array"
+        },
+        "affected": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Affected",
+          "type": "object"
+        },
+        "inundated": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Inundated",
+          "type": "array"
+        },
+        "accessible": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Accessible",
+          "type": "array"
+        },
+        "metrics": {
+          "$ref": "#/$defs/Metrics"
+        }
+      },
+      "required": [
+        "surface",
+        "depths",
+        "affected",
+        "inundated",
+        "accessible",
+        "metrics"
+      ],
+      "title": "Flood",
+      "type": "object"
+    },
+    "Layout": {
+      "additionalProperties": false,
+      "properties": {
+        "terrain": {
+          "$ref": "#/$defs/Terrain"
+        },
+        "buildings": {
+          "items": {
+            "$ref": "#/$defs/Building"
+          },
+          "title": "Buildings",
+          "type": "array"
+        },
+        "roads": {
+          "items": {
+            "$ref": "#/$defs/Road"
+          },
+          "title": "Roads",
+          "type": "array"
+        },
+        "trees": {
+          "items": {
+            "$ref": "#/$defs/Tree"
+          },
+          "title": "Trees",
+          "type": "array"
+        },
+        "plots": {
+          "items": {
+            "$ref": "#/$defs/Plot"
+          },
+          "title": "Plots",
+          "type": "array"
+        },
+        "agents": {
+          "items": {
+            "$ref": "#/$defs/Agent"
+          },
+          "title": "Agents",
+          "type": "array"
+        },
+        "sensors": {
+          "items": {
+            "$ref": "#/$defs/Sensor"
+          },
+          "title": "Sensors",
+          "type": "array"
+        }
+      },
+      "required": [
+        "terrain",
+        "buildings",
+        "roads",
+        "trees",
+        "plots"
+      ],
+      "title": "Layout",
+      "type": "object"
+    },
+    "Metrics": {
+      "additionalProperties": false,
+      "properties": {
+        "flooded_land_percent": {
+          "title": "Flooded Land Percent",
+          "type": "number"
+        },
+        "flooded_land_m2": {
+          "title": "Flooded Land M2",
+          "type": "number"
+        },
+        "land_m2": {
+          "title": "Land M2",
+          "type": "number"
+        },
+        "affected_buildings": {
+          "title": "Affected Buildings",
+          "type": "integer"
+        },
+        "total_buildings": {
+          "title": "Total Buildings",
+          "type": "integer"
+        },
+        "inundated_roads": {
+          "title": "Inundated Roads",
+          "type": "integer"
+        },
+        "total_roads": {
+          "title": "Total Roads",
+          "type": "integer"
+        },
+        "road_components": {
+          "title": "Road Components",
+          "type": "integer"
+        },
+        "accessible_shelters": {
+          "title": "Accessible Shelters",
+          "type": "integer"
+        },
+        "total_shelters": {
+          "title": "Total Shelters",
+          "type": "integer"
+        },
+        "max_depth": {
+          "title": "Max Depth",
+          "type": "number"
+        },
+        "depth_distribution": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Depth Distribution",
+          "type": "array"
+        }
+      },
+      "required": [
+        "flooded_land_percent",
+        "flooded_land_m2",
+        "land_m2",
+        "affected_buildings",
+        "total_buildings",
+        "inundated_roads",
+        "total_roads",
+        "road_components",
+        "accessible_shelters",
+        "total_shelters",
+        "max_depth",
+        "depth_distribution"
+      ],
+      "title": "Metrics",
+      "type": "object"
+    },
+    "Parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "water_level": {
+          "default": 3.8,
+          "maximum": 12,
+          "minimum": 0,
+          "title": "Water Level",
+          "type": "number"
+        },
+        "rain": {
+          "default": 0.25,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Rain",
+          "type": "number"
+        },
+        "fog": {
+          "default": 0.12,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Fog",
+          "type": "number"
+        },
+        "hour": {
+          "default": 15,
+          "maximum": 24,
+          "minimum": 0,
+          "title": "Hour",
+          "type": "number"
+        },
+        "density": {
+          "default": 0.62,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Density",
+          "type": "number"
+        },
+        "elevation": {
+          "default": 1,
+          "maximum": 2,
+          "minimum": 0.5,
+          "title": "Elevation",
+          "type": "number"
+        },
+        "speed": {
+          "default": 1,
+          "maximum": 8,
+          "minimum": 0.25,
+          "title": "Speed",
+          "type": "number"
+        }
+      },
+      "title": "Parameters",
+      "type": "object"
+    },
+    "Plot": {
+      "additionalProperties": false,
+      "properties": {
+        "bounds": {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Bounds",
+          "type": "array"
+        },
+        "style": {
+          "title": "Style",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "bounds",
+        "style"
+      ],
+      "title": "Plot",
+      "type": "object"
+    },
+    "Road": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "nodes": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Nodes",
+          "type": "array"
+        },
+        "points": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            }
+          ],
+          "title": "Points",
+          "type": "array"
+        },
+        "deck": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Deck",
+          "type": "array"
+        },
+        "bridge": {
+          "default": false,
+          "title": "Bridge",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "nodes",
+        "points",
+        "deck"
+      ],
+      "title": "Road",
+      "type": "object"
+    },
+    "Sensor": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "rgb",
+            "depth",
+            "imu"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "fov_degrees": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fov Degrees"
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ],
+      "title": "Sensor",
+      "type": "object"
+    },
+    "Terrain": {
+      "additionalProperties": false,
+      "properties": {
+        "columns": {
+          "title": "Columns",
+          "type": "integer"
+        },
+        "rows": {
+          "title": "Rows",
+          "type": "integer"
+        },
+        "cell": {
+          "title": "Cell",
+          "type": "number"
+        },
+        "origin": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Origin",
+          "type": "array"
+        },
+        "heights": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Heights",
+          "type": "array"
+        },
+        "source": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Source",
+          "type": "array"
+        }
+      },
+      "required": [
+        "columns",
+        "rows",
+        "cell",
+        "origin",
+        "heights",
+        "source"
+      ],
+      "title": "Terrain",
+      "type": "object"
+    },
+    "Tree": {
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "title": "X",
+          "type": "number"
+        },
+        "z": {
+          "title": "Z",
+          "type": "number"
+        },
+        "base": {
+          "title": "Base",
+          "type": "number"
+        },
+        "size": {
+          "title": "Size",
+          "type": "number"
+        },
+        "style": {
+          "title": "Style",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "x",
+        "z",
+        "base",
+        "size",
+        "style"
+      ],
+      "title": "Tree",
+      "type": "object"
+    },
+    "WorldConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "preset": {
+          "default": "village",
+          "enum": [
+            "village",
+            "urban",
+            "floodplain"
+          ],
+          "title": "Preset",
+          "type": "string"
+        },
+        "seed": {
+          "default": 240517,
+          "maximum": 4294967295,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "parameters": {
+          "$ref": "#/$defs/Parameters"
+        }
+      },
+      "title": "WorldConfig",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "revision": {
+      "title": "Revision",
+      "type": "integer"
+    },
+    "config": {
+      "$ref": "#/$defs/WorldConfig"
+    },
+    "elapsed": {
+      "title": "Elapsed",
+      "type": "number"
+    },
+    "flood": {
+      "$ref": "#/$defs/Flood"
+    },
+    "layout": {
+      "$ref": "#/$defs/Layout"
+    },
+    "baseline": {
+      "$ref": "#/$defs/Flood"
+    }
+  },
+  "required": [
+    "id",
+    "revision",
+    "config",
+    "elapsed",
+    "flood",
+    "layout",
+    "baseline"
+  ],
+  "title": "World",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}
