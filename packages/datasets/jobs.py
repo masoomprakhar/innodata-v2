@@ -146,10 +146,11 @@ class JobManager:
             worker = None
             for index, environment in enumerate(planned, 1):
                 fog, rain, hour = WEATHER[environment['weather']]
+                params = config.scenario_parameters or Parameters(rain=rain, fog=fog, hour=hour)
                 simulation = Simulation(WorldConfig(preset=environment['preset'], seed=environment['seed'],
-                                                    parameters=Parameters(water_level=0, rain=rain, fog=fog, hour=hour)))
+                                                    parameters=params.model_copy(update={'water_level': 0})))
                 baseline = simulation.snapshot()
-                simulation.patch(ParameterPatch(water_level=4.8 + (environment['seed'] % 31) / 10))
+                simulation.patch(ParameterPatch(water_level=params.water_level if config.scenario_parameters else 4.8 + (environment['seed'] % 31) / 10))
                 simulation.step(60)
                 flooded = simulation.snapshot()
                 for ordinal in range(config.observations):

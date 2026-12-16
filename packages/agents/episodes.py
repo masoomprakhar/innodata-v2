@@ -59,7 +59,7 @@ class EpisodeStore:
         self.episodes = self.root / 'episodes'
         self.episodes.mkdir(parents=True, exist_ok=True)
 
-    def save(self, env, rows, source, policy=None):
+    def save(self, env, rows, source, policy=None, action_prefix=None):
         if not rows:
             raise ValueError('Record at least one action before saving a demonstration')
         key = uuid4().hex
@@ -72,7 +72,7 @@ class EpisodeStore:
                         world_seed=env.world_seed, config=env.config.model_dump(mode='json'),
                         frame_shape=[HEIGHT, WIDTH, 3], depth_encoding='camera-axis meters, float32 little endian',
                         metrics=final_info, initial_pose=initial, recorded_reward=sum(row['reward'] for row in rows),
-                        expert_interventions=sum(row['intervention'] for row in rows))
+                        expert_interventions=sum(row['intervention'] for row in rows), action_prefix=action_prefix or [])
         pq.write_table(encode_record(rows, key, env.instruction), root / 'transitions.parquet', compression='zstd', row_group_size=24)
         json_write(root / 'trajectory.json', [public_transition(row) for row in rows])
         with ZipFile(root / 'demonstration.zip', 'w', ZIP_DEFLATED, compresslevel=3) as archive:

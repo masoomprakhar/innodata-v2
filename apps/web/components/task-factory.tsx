@@ -300,7 +300,7 @@ export default function TaskFactory({ showHistory }: { showHistory: boolean }) {
             <div className="factory-reveal"><Button disabled={busy || Boolean(truth)} onClick={reveal}><Eye size={14} /> Reveal ground truth</Button>
               {truth && <output><strong>{Array.isArray(truth.answer) ? JSON.stringify(truth.answer) : String(truth.answer)}</strong></output>}
             </div>
-            <p>AI challenge becomes available in Step 4.</p>
+            {job && <Button asChild><Link href={`/research?dataset=${job.id}&question=${question.id}`}>Evaluate this question</Link></Button>}
           </>}
         </div></section>
       </div>}

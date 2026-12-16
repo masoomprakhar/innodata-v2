@@ -59,3 +59,9 @@ Open [Agent Training](http://127.0.0.1:3000/agent-training) to fly a simulated m
 Run `uv run --extra learning python -m scripts.train_agents smoke --data-dir .cache/agent-smoke --report .cache/agent-smoke.json` to reproduce a small experiment with all three baselines, behaviour cloning, PPO, and checkpoint reload evaluation. See [agent training and data formats](docs/agent-training.md) for observations, controls, and longer runs.
 
 [Flight Studio screenshot](docs/screenshots/agent-flight-studio.png) · [Training dashboard screenshot](docs/screenshots/agent-training.png) · [CPU measurements](docs/experiments/step-3-cpu.json)
+
+## Research Lab
+
+Open [Research Lab](http://127.0.0.1:3000/research). Evaluate a dataset or a single visual question, train the predictive world model and VLA-lite on local demonstrations, run a simulated agent, branch a recording, generate failure-targeted scenarios, or compare cooperative coverage and dropout. The offline baseline and simulation work without provider keys. Use the learning extra for PyTorch checkpoints. See [setup and experiment details](docs/research-lab.md).
+
+[Research Lab screenshot](docs/screenshots/research-lab.png) · [CPU measurements](docs/experiments/step-4-cpu.json)

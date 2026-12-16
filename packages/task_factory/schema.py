@@ -2,7 +2,7 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
-from packages.simulation.schema import Preset, Schema, Seed
+from packages.simulation.schema import Parameters, Preset, Schema, Seed
 
 Category = Literal['counting', 'classification', 'localization', 'spatial', 'area', 'comparison', 'change',
                    'temporal', 'multi_view', 'active_perception', 'uncertainty', 'navigation', 'segmentation', 'tracking']
@@ -39,6 +39,8 @@ class DatasetConfig(Schema):
     seed: Seed = 240517
     splits: Split = Field(default_factory=Split)
     storage_limit_mb: int = Field(default=256, ge=16, le=2048)
+    scenario_parameters: Parameters | None = None
+    curriculum_pool: Literal['train', 'adaptive_validation'] | None = None
 
     @property
     def frames(self):
@@ -54,6 +56,8 @@ class DatasetConfig(Schema):
 
     @model_validator(mode='after')
     def combinations(self):
+        if self.curriculum_pool and (self.environments != 1 or len(self.presets) != 1):
+            raise ValueError('Curriculum jobs use one targeted environment')
         for values in (self.presets, self.categories, self.viewpoints, self.difficulty):
             if len(set(values)) != len(values):
                 raise ValueError('Selections may not contain duplicates')

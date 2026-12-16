@@ -310,7 +310,7 @@ export default function AgentStudio() {
   useEffect(() => () => { if (flightId) void fetch(`/api${root}/flights/${flightId}`, { method: 'DELETE', keepalive: true }).catch(() => {}); }, [flightId]);
   return <div className="agent-app"><header className="topbar"><Link className="brand" href="/"><div className="brand-icon"><Layers3 size={21} /></div><strong>Terra<span>Forge</span></strong></Link>
     <div className="breadcrumb"><ChevronRight size={14} /><Link href="/">World Studio</Link><ChevronRight size={14} /><b>Agent Training</b></div>
-    <div className="top-actions"><Button asChild><Link href="/visual-task-factory">Visual Task Factory</Link></Button></div></header>
+    <div className="top-actions"><Button asChild><Link href="/research">Research Lab</Link></Button><Button asChild><Link href="/visual-task-factory">Visual Task Factory</Link></Button></div></header>
     <main className="agent-main"><div className="agent-title"><div><h1>Agent Training</h1><p>Fly simulated flood missions, record demonstrations, and evaluate learned policies.</p></div>
       <div className="agent-tabs">{([['flight', 'Flight Studio'], ['training', 'Training'], ['replay', 'Replay']] as const).map(([key, title]) => (
         <Button key={key} variant="outline" aria-pressed={tab === key} onClick={() => setTab(key)}>{title}</Button>))}</div></div>

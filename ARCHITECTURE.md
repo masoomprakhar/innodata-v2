@@ -82,6 +82,10 @@ Live missions are held in the API process. Completed episode files contain paire
 
 See [training contract and experiments](docs/agent-training.md) for the observation schema, reproducibility commands, and limitations.
 
+## Step 4 research experiments
+
+The Research Lab submits bounded background jobs through `/api/research`. Provider adapters receive only participant-facing observations and task context. Python validates model outputs before scoring answers or executing an action in `TerraForgeDroneEnv`. The world model and VLA-lite share recorded sensor data through the Parquet reader and use held-out world seeds. The learned planner uses an action-conditioned latent rollout and compares predicted outcomes with verified simulation transitions. Counterfactual replay restores snapshots across alternative sequences. The curriculum reads only eligible non-test predictions, records its source, and launches a targeted capture job. See [Research Lab](docs/research-lab.md) for model setup and experiment boundaries.
+
 ## Render implementation and limits
 
 Trees, roofs, building bodies, crops, and road details use instanced geometry. The terrain and water render in single meshes per layer. Water depth and connectivity come directly from the API. The GPU shader animates a visual ripple pattern. The built-in presets represent fictional sites. Rendering cost scales with the number of instances and simultaneous viewports. The bounded scene uses fixed geometry detail for Step 1. All visuals are procedural and all fonts are bundled via npm.

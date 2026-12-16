@@ -1,4 +1,5 @@
 from collections import deque
+from copy import deepcopy
 from enum import IntEnum
 from math import cos, pi, radians, sin
 
@@ -208,6 +209,16 @@ class TerraForgeDroneEnv(gym.Env):
 
     def render(self):
         return self.observation['rgb'].copy() if self.frame is not None else None
+
+    def snapshot(self):
+        fields = ('position', 'velocity', 'acceleration', 'yaw', 'pitch', 'yaw_rate', 'battery', 'steps', 'collisions',
+                  'total_reward', 'assessed', 'discovered', 'outcome', 'observation', 'imu', 'frame', 'history')
+        return dict(state=deepcopy({field: getattr(self, field) for field in fields}), rng=deepcopy(self.np_random.bit_generator.state))
+
+    def restore(self, snapshot):
+        for field, value in deepcopy(snapshot['state']).items():
+            setattr(self, field, value)
+        self.np_random.bit_generator.state = deepcopy(snapshot['rng'])
 
     def close(self):
         self.frame = None

@@ -3,6 +3,7 @@ import io
 import json
 from collections import Counter
 from pathlib import Path
+from time import sleep
 from zipfile import ZIP_DEFLATED, ZipFile
 
 import numpy as np
@@ -19,7 +20,14 @@ PALETTE = np.array([(18, 30, 33), (124, 145, 90), (48, 155, 189), (165, 154, 135
 def json_write(path, value):
     temporary = path.with_suffix(path.suffix + '.tmp')
     temporary.write_text(json.dumps(value, ensure_ascii=False, separators=(',', ':'), allow_nan=False), encoding='utf-8')
-    temporary.replace(path)
+    for attempt in range(8):
+        try:
+            temporary.replace(path)
+            return
+        except PermissionError:
+            if attempt == 7:
+                raise
+            sleep(.025 * (attempt + 1))
 
 
 def read_json(path):

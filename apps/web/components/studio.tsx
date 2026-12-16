@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import {
-  Activity, AlertTriangle, ArrowDownToLine, Box, Camera, ChevronDown, ChevronRight, CloudRain, Crosshair,
+  Activity, AlertTriangle, ArrowDownToLine, Box, BrainCircuit, Camera, ChevronDown, ChevronRight, CloudRain, Crosshair,
   Database, FlaskConical, FolderOpen, Gauge, History, Layers3, Maximize, Mountain, Orbit, Pause, Play,
   Plus, RefreshCw, RotateCcw, Save, ScanLine, Settings2, SlidersHorizontal, SplitSquareHorizontal, StepForward,
   Sun, Trash2, Trophy, Wind, X,
@@ -18,6 +18,7 @@ const View = dynamic(() => import('./world-view'), { ssr: false, loading: () => 
 const modules = [
   { name: 'World Studio', icon: Layers3 }, { name: 'Simulation Lab', icon: FlaskConical },
   { name: 'Visual Task Factory', icon: ScanLine, phase: 2 }, { name: 'Agent Training', icon: Crosshair, phase: 3 },
+  { name: 'Research Lab', icon: BrainCircuit, phase: 4 },
   { name: 'Benchmark Arena', icon: Trophy, phase: 5 }, { name: 'Dataset Explorer', icon: Database, phase: 2 },
   { name: 'Experiment History', icon: History, phase: 5 }, { name: 'Settings', icon: Settings2 },
 ];
@@ -271,6 +272,7 @@ export default function Studio() {
           if (title === 'Visual Task Factory') router.push('/visual-task-factory');
           else if (title === 'Dataset Explorer') router.push('/visual-task-factory?view=history');
           else if (title === 'Agent Training') router.push('/agent-training');
+          else if (title === 'Research Lab') router.push('/research');
           else setActive(title);
         }}><Icon size={19} strokeWidth={1.7} /></button>)}
       </nav>

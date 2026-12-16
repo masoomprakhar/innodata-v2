@@ -40,6 +40,16 @@ See [dataset contract](docs/visual-task-factory.md) for evidence and format deta
 
 See [training and reproduction commands](docs/agent-training.md). The smoke experiment verifies execution, checkpoint reload, and evaluation on three held-out worlds.
 
+## Step 4 — Vision-language-action and world models
+
+- Research Lab runs visual question evaluation with a local RGB heuristic and optional vision providers. The Visual Task Factory can open evaluation for the currently selected question. External inference requires server configuration and per-run consent.
+- The local PyTorch pipeline trains an action-conditioned recurrent world model and an instruction-conditioned VLA-lite policy on recorded trajectories. A planner ranks actions using latent forecasts and compares them with realized simulation observations. Existing BC and PPO checkpoints remain separate controllers.
+- Counterfactual replay restores the simulation and RNG before evaluating an alternate action sequence. The adaptive curriculum uses measured failures from training and validation items, with separate seed pools and frozen test isolation. A cooperative simulation reports shared coverage, overlap, and dropout under a bounded communication budget.
+- Twenty-three Python tests, all four Chrome workflows, the production build, and lint and type checks passed. A separate browser check loaded the planner’s ranked actions, verified observation frames, and spatial map from a completed local run.
+- The CPU run evaluated 54 visual questions, trained on three episodes and validated on one, and ran both the learned planner and VLA-lite. The same counterfactual branch reproduced exactly. Three simulated drones sent 24 shared-cell messages during the dropout run. The curriculum used 24 eligible abstentions to generate six frames and three active-perception questions in the adaptive validation pool. [Measured results](docs/experiments/step-4-cpu.json)
+
+See [Research Lab setup and experiment details](docs/research-lab.md). Cloud credentials and optional local foundation-model weights were unavailable for the live run. Local heuristic and trained policy paths use simulated sensor data and run without provider keys.
+
 ## Later steps
 
-Model adapters and benchmark integration require separate phase approval. The navigation shows the applicable phase for those modules.
+Final integration and benchmark deployment require separate phase approval.

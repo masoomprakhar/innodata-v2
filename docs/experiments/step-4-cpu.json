@@ -1,0 +1,110 @@
+{
+  "visual_evaluation": {
+    "predictions": 54,
+    "accuracy": 0.14814814814814814,
+    "mean_absolute_error": null,
+    "mean_brier": 0.14593750000000003,
+    "missing": 46,
+    "malformed": 0
+  },
+  "training": {
+    "epochs": 8,
+    "train_episodes": 3,
+    "heldout_episodes": 1,
+    "train_seeds": [
+      27504574,
+      49113660,
+      85818203
+    ],
+    "heldout_seeds": [
+      23490774
+    ],
+    "latent_mse": [
+      0.003597737910846869,
+      0.0035938733684209487,
+      0.0040212565412123995,
+      0.0048383787119140225
+    ],
+    "persistence_mse": [
+      0.003508008123996357,
+      0.00518212513392748,
+      0.005224124644882977,
+      0.004887639156853159
+    ],
+    "horizon_counts": [
+      6,
+      6,
+      6,
+      6
+    ],
+    "information_mae": 0.09352687016750376,
+    "reward_mae": 0.9138577245175838,
+    "vla_accuracy": 0.5833333333333334,
+    "validation_actions": 24
+  },
+  "planner": {
+    "steps": 8,
+    "elapsed": 8.0,
+    "coverage": 0.3375,
+    "observed_regions": 108,
+    "assessments": 0,
+    "collisions": 0,
+    "energy": 0.03499999999999959,
+    "total_reward": 15.780000000000003,
+    "outcome": "incomplete",
+    "reward_breakdown": {
+      "coverage": 0.0,
+      "information": 0.0,
+      "assessment": 0.0,
+      "completion": -2.0,
+      "energy": -0.042,
+      "repeated": 0.0,
+      "collision": 0.0,
+      "incorrect": 0.0
+    },
+    "success": false
+  },
+  "planning_steps": 7,
+  "vla": {
+    "steps": 8,
+    "elapsed": 8.0,
+    "coverage": 0.20625,
+    "observed_regions": 66,
+    "assessments": 0,
+    "collisions": 0,
+    "energy": 0.06580000000000019,
+    "total_reward": 5.6704,
+    "outcome": "incomplete",
+    "reward_breakdown": {
+      "coverage": 0.44,
+      "information": 0.2,
+      "assessment": 0.0,
+      "completion": -2.0,
+      "energy": -0.058199999999999995,
+      "repeated": 0.0,
+      "collision": 0.0,
+      "incorrect": 0.0
+    },
+    "success": false
+  },
+  "branch": {
+    "coverage_difference": -0.08124999999999999,
+    "reward_difference": -6.694600000000001
+  },
+  "branch_reproducible": true,
+  "cooperation": {
+    "step": 8,
+    "shared": 24,
+    "observed": 85,
+    "overlap": 72,
+    "sent": 24
+  },
+  "curriculum": {
+    "category": "active_perception",
+    "pool": "adaptive_validation",
+    "evidence": 24,
+    "seed": 2494048976,
+    "frames": 6,
+    "questions": 3
+  }
+}

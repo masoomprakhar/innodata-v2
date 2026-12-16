@@ -53,7 +53,8 @@ def router(studio):
             elif command == 'resume':
                 session.paused = False
             else:
-                episode = call(studio.store.save, session.env, session.records, 'human')
+                prefix = [row['action'] for row in session.history[:len(session.history) - len(session.records)]]
+                episode = call(studio.store.save, session.env, session.records, 'human', None, prefix)
                 session.recording = False
                 session.records.clear()
                 return session.snapshot() | {'episode': episode}
