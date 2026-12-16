@@ -5,6 +5,7 @@ from threading import RLock
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 
+from packages.agents.studio import AgentStudio
 from packages.datasets.jobs import JobManager
 from packages.simulation.engine import Simulation
 from packages.simulation.schema import (
@@ -17,15 +18,17 @@ from packages.simulation.schema import (
     WorldState,
 )
 
+from .agents import router as agent_router
 from .storage import ScenarioStore
 from .task_factory import router as task_factory_router
 
 STATE_FIELDS = set(WorldState.model_fields)
 
 
-def create_app(database_url: str | None = None, dataset_path=None):
+def create_app(database_url: str | None = None, dataset_path=None, agent_path=None):
     store = ScenarioStore(database_url)
     datasets = JobManager(dataset_path)
+    agents = AgentStudio(agent_path)
     lock = RLock()
     worlds: dict[str, Simulation] = {}
 
@@ -33,14 +36,17 @@ def create_app(database_url: str | None = None, dataset_path=None):
     async def lifespan(_app):
         store.initialize()
         datasets.start()
+        agents.start()
         try:
             yield
         finally:
             await asyncio.to_thread(datasets.close)
+            await asyncio.to_thread(agents.close)
             store.engine.dispose()
 
     app = FastAPI(title='TerraForge', version='0.1.0', lifespan=lifespan)
     app.include_router(task_factory_router(datasets))
+    app.include_router(agent_router(agents))
     app.add_middleware(CORSMiddleware, allow_origins=['http://127.0.0.1:3000', 'http://localhost:3000'],
                        allow_methods=['*'], allow_headers=['*'])
 

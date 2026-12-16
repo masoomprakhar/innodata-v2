@@ -15,7 +15,7 @@ flowchart LR
 ## Repository boundaries
 
 - `apps/api` owns HTTP, WebSocket subscriptions, active world lifetimes, and persisted scenario metadata.
-- `packages/simulation` owns Pydantic schemas, deterministic generation, simulation clock, and derived metrics. `packages/task_factory` derives visual ground truth and questions. `packages/datasets` owns capture scheduling and export. `packages/evaluation` validates and scores predictions. `packages/agents` is reserved for the robot-learning phase.
+- `packages/simulation` owns Pydantic schemas, deterministic generation, simulation clock, and derived metrics. `packages/task_factory` derives visual ground truth and questions. `packages/datasets` owns capture scheduling and export. `packages/evaluation` validates and scores predictions. `packages/agents` owns drone physics, embodied observations, recordings, training, and evaluation.
 - `apps/web` owns the interactive workspace, placement of the camera, procedural visual meshes, and presentation. Zustand holds client-side interaction state. Recharts renders the actual depth histogram.
 - `scripts/export_schema.py` exports the versioned Pydantic world and state contracts to `configs/`. The TypeScript projections used by the renderer are in `apps/web/lib/world.ts`.
 
@@ -61,6 +61,26 @@ The API starts one renderer job at a time. Each job owns an isolated disk direct
 The worker uses `TERRAFORGE_CAPTURE_ORIGIN` to locate the web app and `TERRAFORGE_BROWSER_CHANNEL` to select an installed Chromium browser. `TERRAFORGE_DATASETS_DIR` controls the job store. The default worker processes one job with three available queue slots. Resume skips frames with committed annotations and rebuilds unfinished exports. Jobs have frame count and storage bounds. Run a single API process per job-store directory.
 
 See [Visual Task Factory dataset format](docs/visual-task-factory.md) for observation scope, split isolation, export details, and limitations.
+
+## Step 3 drone simulation and learning
+
+```mermaid
+flowchart LR
+    World[Authoritative world snapshot] --> Drone[Python drone environment]
+    Drone --> Sensor[Unlabelled RGB, depth, and motion]
+    Sensor --> Flight[Browser flight studio]
+    Sensor --> Policy[PyTorch BC / SB3 PPO]
+    Flight --> Actions[Discrete mission actions]
+    Policy --> Actions
+    Actions --> Drone
+    Drone --> Records[Replay and training metrics]
+```
+
+The Teleoperation API and Gymnasium call the same `TerraForgeDroneEnv` with the same actions, motion, rewards, and lightweight pinhole observations. The browser’s third-person camera uses the shared Three.js world scene and the authoritative drone trajectory for review. Its terrain and annotation data are separate from the drone’s policy observation contract. RGB and depth in flight, recording, replay, and learning come from the Python sensor renderer. Terrain, connected water from Step 1, roads, roofs, and vegetation are rasterized to a 4 m surface for ray marching and collision checks.
+
+Live missions are held in the API process. Completed episode files contain paired observations, camera transforms, actions, and diagnostic rewards. Training and model evaluation run in an isolated local Python subprocess. The API reads atomically published metrics and sends a cooperative stop signal. Each checkpoint algorithm owns its own model and optimizer or SB3 state. `TERRAFORGE_AGENTS_DIR` controls the local run and episode store. Use one API or CLI run manager per directory.
+
+See [training contract and experiments](docs/agent-training.md) for the observation schema, reproducibility commands, and limitations.
 
 ## Render implementation and limits
 

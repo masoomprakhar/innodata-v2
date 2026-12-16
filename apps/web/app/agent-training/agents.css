@@ -1,0 +1,66 @@
+.agent-app { min-height: 100vh; background: #0e151b; }
+.agent-main { max-width: 1720px; margin: 0 auto; padding: 22px 20px 30px; }
+.agent-title { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 17px; }
+.agent-title h1 { margin: 0; font-size: 29px; letter-spacing: -.8px; font-weight: 700; }
+.agent-title p { margin: 5px 0; color: var(--muted); }
+.agent-grid { display: grid; grid-template-columns: 280px minmax(330px, 1fr) 264px; gap: 12px; align-items: start; }
+.agent-training-grid { display: grid; grid-template-columns: 280px minmax(340px, 1fr); gap: 12px; align-items: start; }
+.agent-panel { min-width: 0; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; background: var(--panel); }
+.agent-panel-head { min-height: 47px; display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 0 12px; border-bottom: 1px solid var(--line); }
+.agent-panel h2 { font-size: 13px; font-weight: 660; display: flex; gap: 7px; align-items: center; white-space: nowrap; }
+.agent-panel h2 svg { color: var(--teal); }
+.agent-panel h3 { font-size: 12px; font-weight: 640; }
+.agent-panel p { color: var(--muted); font-size: 11px; margin: 6px 0; }
+.agent-side-body { padding: 12px; }
+.agent-tabs { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.agent-tabs .button { min-height: 29px; padding: 0 8px; font-size: 11px; }
+.agent-form { display: grid; gap: 10px; }
+.agent-form label, .agent-run-toolbar label, .agent-check { font-size: 11px; color: var(--muted); }
+.agent-form input:not([type='checkbox']), .agent-form select, .agent-run-toolbar select { display: block; width: 100%; margin-top: 4px; min-height: 32px; }
+.agent-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.agent-check { display: flex; gap: 5px; align-items: center; margin: 10px 0; }
+.agent-check input, .agent-timeline input { accent-color: var(--teal); }
+.agent-form details .agent-fields { margin-top: 8px; }
+.agent-app summary { font-size: 11px; color: #c6d7dd; cursor: pointer; }
+.agent-instruction { padding: 9px; background: #172c30; color: #b6ded9 !important; border: 1px solid #334b50; border-radius: 5px; line-height: 1.45; }
+.agent-control-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin-top: 10px; }
+.agent-control-grid .button { justify-content: space-between; min-width: 0; padding: 0 6px; font-size: 10px; min-height: 29px; }
+.agent-control-grid kbd { color: #9bddcd; font: 9px var(--mono); border: 1px solid #345450; padding: 2px 3px; border-radius: 3px; }
+.agent-viewport { display: grid; place-items: center; min-height: 365px; height: min(56vh, 520px); background: #0c151a; overflow: hidden; }
+.agent-viewport > div:has(canvas) { grid-area: 1 / 1; }
+.agent-empty { display: grid; place-items: center; gap: 10px; color: #b1c8cd; }
+.agent-empty svg { color: var(--teal); }
+.agent-observation { height: 100%; max-width: 100%; aspect-ratio: 4 / 3; position: relative; display: grid; align-items: center; }
+.agent-observation img { width: 100%; height: auto; max-height: 100%; object-fit: contain; image-rendering: pixelated; }
+.agent-reticle { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #d2f9e5; filter: drop-shadow(0 1px 2px #111); pointer-events: none; }
+.agent-camera-tag { position: absolute; bottom: 8px; right: 8px; color: #cfede1; background: #13231de8; border: 1px solid #56736d; border-radius: 4px; padding: 3px 6px; font: 10px var(--mono); }
+.agent-metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.agent-metrics.training { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 10px; }
+.agent-metrics > div { padding: 8px; border: 1px solid #283740; border-radius: 6px; background: #172128; min-width: 0; }
+.agent-metrics small, .agent-metrics b { display: block; }
+.agent-metrics small { color: #9bb0ba; font-size: 10px; margin-bottom: 3px; }
+.agent-metrics b { color: #bceee1; font: 14px var(--mono); }
+.agent-panel dl { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 6px; margin: 12px 0; font-size: 10px; }
+.agent-panel dt { color: var(--muted); display: flex; gap: 4px; align-items: center; }
+.agent-panel dd { font-family: var(--mono); text-align: right; margin: 0; }
+.agent-dl-row { display: contents; }
+.agent-history { border-top: 1px solid var(--line); padding: 9px 12px; }
+.agent-history ol { max-height: 155px; overflow: auto; margin-top: 5px; }
+.agent-history li { display: flex; align-items: center; justify-content: space-between; font: 10px var(--mono); color: #a6bac3; padding: 4px 5px; }
+.agent-history li[data-selected='true'] { background: #1e3b37; color: #a8eddb; border-radius: 3px; }
+.agent-history li button { color: #bfe8dc; text-align: start; }
+.agent-timeline, .agent-run-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 9px; padding: 8px 10px; }
+.agent-timeline input { flex: 1; }
+.agent-timeline b { font: 10px var(--mono); }
+.agent-run-toolbar { padding: 0; }
+.agent-run-toolbar label { min-width: min(270px, 50%); }
+.agent-state { color: #a4e6d7; text-transform: uppercase; font: 10px var(--mono); }
+.agent-state[data-status='failed'], .agent-run-error { color: #efb389 !important; }
+.agent-chart, .agent-results { margin: 12px 0; }
+.agent-results article { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--line); padding: 7px 0; }
+.agent-log { background: #10171b; max-height: 255px; overflow: auto; padding: 8px; font: 10px var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.agent-error { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 5px 8px; background: #352428; color: #edbeb3; border: 1px solid #744b45; border-radius: 6px; }
+.agent-error button { margin-left: auto; }
+@media (max-width: 1150px) { .agent-grid { grid-template-columns: 225px minmax(300px, 1fr) 206px; } }
+@media (max-width: 830px) { .agent-grid, .agent-training-grid { grid-template-columns: 200px minmax(270px, 1fr); } .agent-telemetry { grid-column: 2; } }
+@media (max-width: 560px) { .agent-grid, .agent-training-grid { grid-template-columns: 1fr; } .agent-telemetry { grid-column: auto; } .agent-title { align-items: flex-start; flex-direction: column; } .agent-main { padding: 10px; } .agent-viewport { min-height: 260px; } .agent-metrics.training { grid-template-columns: repeat(2, 1fr); } }

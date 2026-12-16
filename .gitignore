@@ -15,3 +15,4 @@ playwright-report/
 .env
 *.log
 terraforge-datasets/
+terraforge-agents/

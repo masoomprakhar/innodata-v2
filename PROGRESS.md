@@ -29,6 +29,17 @@ The model uses a connected uniform water surface, a single API worker, and a fix
 
 See [dataset contract](docs/visual-task-factory.md) for evidence and format details. Capture treats water as opaque and uses a simulated pinhole camera and geometry-based visibility. Human scoring is available in this phase.
 
+## Step 3 — Physical AI and robot learning
+
+- The virtual drone supports acceleration-limited motion, collision and battery modeling, a simulated IMU, and pinhole RGB and depth. Teleoperation and Gymnasium share one environment. Policy observations contain only the rendered sensors and the normalized agent-visible state.
+- Flight Studio records, pauses, saves, and replays human demonstrations. Replay shows the path, camera frames, action history, mission state, and reward terms. Episodes persist with JSON metadata and paired Parquet transitions.
+- Background jobs support behaviour cloning, PPO, and rule-based evaluation. The dashboard reads measured training progress and held-out outcomes, and exposes checkpoints, resume, stop, and evaluation controls.
+- Gymnasium validation and eighteen Python tests passed. The CPU smoke run completed three behaviour-cloning epochs on four heuristic demonstrations, with three training episodes and one validation episode. PPO completed 128 timesteps in two vectorized environments. Both checkpoints reloaded and were evaluated on the same three held-out seeds. The fixed sweep completed two of three missions. The random baseline, frontier baseline, BC, and PPO each completed zero of three missions in this short run.
+- A follow-up check resumed the PPO checkpoint from 128 through 256 timesteps and verified cooperative stopping on a separate run.
+- All three Chrome workflows passed, including flight by keyboard and mouse, demonstration export, replay, and baseline evaluation. World Studio and Visual Task Factory regression checks passed. Ruff, ESLint, TypeScript, and the production build also passed.
+
+See [training and reproduction commands](docs/agent-training.md). The smoke experiment verifies execution, checkpoint reload, and evaluation on three held-out worlds.
+
 ## Later steps
 
-Robot learning, model adapters, and benchmark integration require separate phase approval. The navigation shows the applicable phase for those modules.
+Model adapters and benchmark integration require separate phase approval. The navigation shows the applicable phase for those modules.

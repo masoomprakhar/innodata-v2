@@ -270,6 +270,7 @@ export default function Studio() {
         {modules.map(({ name: title, icon: Icon }) => <button type="button" key={title} title={title} aria-label={title} aria-current={active === title ? 'page' : undefined} onClick={() => {
           if (title === 'Visual Task Factory') router.push('/visual-task-factory');
           else if (title === 'Dataset Explorer') router.push('/visual-task-factory?view=history');
+          else if (title === 'Agent Training') router.push('/agent-training');
           else setActive(title);
         }}><Icon size={19} strokeWidth={1.7} /></button>)}
       </nav>

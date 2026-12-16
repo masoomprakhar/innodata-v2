@@ -5,7 +5,7 @@ from apps.api.main import create_app
 
 def test_world_lifecycle_websocket_and_saved_scenario_survive_restart(tmp_path):
     url = f'sqlite:///{(tmp_path / "scenarios.sqlite3").as_posix()}'
-    with TestClient(create_app(url, tmp_path / 'datasets')) as client:
+    with TestClient(create_app(url, tmp_path / 'datasets', tmp_path / 'agents')) as client:
         created = client.post('/api/worlds', json={'preset': 'village', 'seed': 12})
         assert created.status_code == 201
         world = created.json()
@@ -23,7 +23,7 @@ def test_world_lifecycle_websocket_and_saved_scenario_survive_restart(tmp_path):
         assert client.delete(path).status_code == 204
         assert client.get(path).status_code == 404
 
-    with TestClient(create_app(url, tmp_path / 'datasets')) as client:
+    with TestClient(create_app(url, tmp_path / 'datasets', tmp_path / 'agents')) as client:
         assert client.get('/api/scenarios').json()[0]['name'] == 'Flood exercise'
         response = client.post(f"/api/scenarios/{scenario['id']}/load")
         assert response.status_code == 201
@@ -39,6 +39,6 @@ def test_world_lifecycle_websocket_and_saved_scenario_survive_restart(tmp_path):
 
 def test_world_config_validation(tmp_path):
     url = f'sqlite:///{(tmp_path / "validation.sqlite3").as_posix()}'
-    with TestClient(create_app(url, tmp_path / 'datasets')) as client:
+    with TestClient(create_app(url, tmp_path / 'datasets', tmp_path / 'agents')) as client:
         assert client.post('/api/worlds', json={'seed': -1}).status_code == 422
         assert client.post('/api/worlds', json={'parameters': {'water_level': 15}}).status_code == 422

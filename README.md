@@ -51,3 +51,11 @@ Open [Visual Task Factory](http://127.0.0.1:3000/visual-task-factory). Select yo
 Use `uv run python -m scripts.sample_dataset` with both services running to regenerate the reference sample, or `uv run python -m scripts.sample_dataset --verify-only` to validate the bundled archive. See [dataset format](docs/visual-task-factory.md) for the file contract and evidence rules.
 
 [Reference dataset ZIP](docs/sample/terraforge-reference.zip) · [Visual Task Factory screenshot](docs/screenshots/visual-task-factory.png)
+
+## Agent Training
+
+Open [Agent Training](http://127.0.0.1:3000/agent-training) to fly a simulated mission, record a demonstration, replay its actions, or start a training run. Install the optional learning dependencies with `uv sync --locked --extra learning` before starting the API for PyTorch or PPO. The flight simulator and rule-based baselines use the core install.
+
+Run `uv run --extra learning python -m scripts.train_agents smoke --data-dir .cache/agent-smoke --report .cache/agent-smoke.json` to reproduce a small experiment with all three baselines, behaviour cloning, PPO, and checkpoint reload evaluation. See [agent training and data formats](docs/agent-training.md) for observations, controls, and longer runs.
+
+[Flight Studio screenshot](docs/screenshots/agent-flight-studio.png) · [Training dashboard screenshot](docs/screenshots/agent-training.png) · [CPU measurements](docs/experiments/step-3-cpu.json)
