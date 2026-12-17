@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { type Episode, type Frame, type Run as Training, type Images } from '@/lib/agents';
 import { labels, number, percent, wait, type Benchmark, type BenchmarkAgent, type ResearchResult } from '@/lib/product';
 import { api, presets } from '@/lib/world';
+import { useWorkflow, missionFromScenario } from '@/lib/workflow';
 import { Button } from './ui/button';
 
 export function FlightImage({ images, title, depth = false }: { images?: Images; title: string; depth?: boolean }) {
@@ -63,14 +64,15 @@ export function ArenaPlayback({ result }: { result: Benchmark }) {
 }
 
 type Providers = { providers: Record<string, { label: string; available: boolean; external: boolean }>; checkpoint: boolean; learning: boolean };
-export default function ProductArena({ refresh }: { refresh: () => void }) {
+export default function ProductArena({ refresh, initialRun }: { refresh: () => void; initialRun?: string }) {
+  const { scenario, dataset, checkpoint, attachBenchmark } = useWorkflow();
   const [providers, setProviders] = useState<Providers>();
   const [checkpoints, setCheckpoints] = useState<Training[]>([]);
   const [human, setHuman] = useState<Episode[]>([]);
-  const [configuration, setConfiguration] = useState({ name: 'Flood assessment benchmark', seed: 3900000001, steps: 24, preset: 'village', water: 7.5 });
+  const [configuration, setConfiguration] = useState({ name: 'Flood assessment benchmark', seed: scenario?.config.seed ?? 3900000001, steps: 24, preset: scenario?.config.preset ?? 'village', water: scenario?.config.parameters.water_level ?? 7.5 });
   const [agents, setAgents] = useState(['random', 'sweep']);
   const [pick, setPick] = useState<Record<string, string>>({});
-  const [person, setPerson] = useState('');
+  const [person, setPerson] = useState(() => useWorkflow.getState().recording?.id ?? '');
   const [provider, setProvider] = useState('');
   const [consent, setConsent] = useState(false);
   const [runs, setRuns] = useState<ResearchResult<Benchmark>[]>([]);
@@ -82,10 +84,18 @@ export default function ProductArena({ refresh }: { refresh: () => void }) {
       .then(([status, training, episodes, history]) => {
         setProviders(status); setCheckpoints(training.filter((item) => item.checkpoint));
         setHuman(episodes.filter((item) => item.source === 'human' && item.metrics.outcome !== 'in_progress'));
+        if (checkpoint && training.some((item) => item.id === checkpoint.id && item.checkpoint)) {
+          setPick({ [checkpoint.algorithm]: checkpoint.id });
+          setAgents(['sweep', checkpoint.algorithm]);
+        }
+        const previous = initialRun ?? useWorkflow.getState().benchmark?.id;
+        if (previous && history.some((item) => item.kind === 'benchmark' && item.id === previous)) {
+          void api<ResearchResult<Benchmark>>(`/research/runs/${previous}`).then(setRun).catch((reason) => setError(String(reason)));
+        }
         setRuns(history.filter((item) => item.kind === 'benchmark'));
         setProvider(Object.keys(status.providers).find((name) => name !== 'heuristic' && status.providers[name].available) ?? '');
       }).catch((reason) => setError(String(reason)));
-  }, []);
+  }, [checkpoint, initialRun]);
   function setting(key: string, value: string | number) { setConfiguration((old) => ({ ...old, [key]: value })); }
   const available = (mode: string) => mode === 'human' ? human.length > 0 : mode === 'bc' || mode === 'ppo' ? checkpoints.some((item) => item.config.algorithm === mode)
     : mode === 'planner' || mode === 'vla' ? providers?.checkpoint && providers.learning : mode === 'prompted' ? Object.entries(providers?.providers ?? {}).some(([name, value]) => name !== 'heuristic' && value.available) : true;
@@ -94,12 +104,13 @@ export default function ProductArena({ refresh }: { refresh: () => void }) {
     try {
       const selected = human.find((item) => item.id === person);
       const mission = agents.includes('human') && selected ? { ...selected.config, seed: selected.world_seed } : {
-        seed: configuration.seed, max_steps: configuration.steps, preset: configuration.preset, water_level: configuration.water };
-      const job = await api<ResearchResult<Benchmark>>('/product/benchmark', 'POST', { name: configuration.name, agents, mission,
-        checkpoints: Object.fromEntries(Object.entries(pick).filter(([key, value]) => agents.includes(key) && value)), human_episode: person || null,
+        ...missionFromScenario(scenario), seed: configuration.seed, max_steps: configuration.steps, preset: configuration.preset, water_level: configuration.water };
+      const job = await api<ResearchResult<Benchmark>>('/product/benchmark', 'POST', { name: configuration.name, agents, mission, dataset: dataset?.id,
+        checkpoints: Object.fromEntries(Object.entries(pick).filter(([key, value]) => agents.includes(key) && value)), human_episode: agents.includes('human') ? person || null : null,
         ...(agents.includes('prompted') ? { provider, external_opt_in: consent } : {}) });
       setRuns((old) => [job, ...old]);
       const finished = await wait(() => api<ResearchResult<Benchmark>>(`/research/runs/${job.id}`), setRun);
+      attachBenchmark({ id: finished.id, label: configuration.name });
       setRuns((old) => old.map((item) => item.id === job.id ? finished : item)); refresh();
     } catch (reason) { setError(reason instanceof Error ? reason.message : String(reason)); }
     finally { setBusy(false); }
@@ -126,6 +137,7 @@ export default function ProductArena({ refresh }: { refresh: () => void }) {
     <label>Benchmark history<select value={run?.id ?? ''} onChange={(event) => { if (event.target.value) void api<ResearchResult<Benchmark>>(`/research/runs/${event.target.value}`).then(setRun).catch((reason) => setError(String(reason))); }}>
       <option value="">Select a run</option>{runs.map((item) => <option value={item.id} key={item.id}>{item.result?.name ?? item.id.slice(0, 10)} · {item.status}</option>)}</select></label>
     {error && <p role="alert" className="product-error">{error}</p>}
+    {!run && <div className="playback-empty"><h3>Compare recorded flights</h3><p>Run two to four controllers on one scenario or select a previous comparison.</p></div>}
     {run && <p role="status">{run.status}{run.total ? ` · ${run.progress ?? 0} / ${run.total} controllers` : ''}</p>}
     {run?.status === 'running' && <Button onClick={() => void api(`/research/runs/${run.id}/cancel`, 'POST').catch((reason) => setError(String(reason)))}>Stop benchmark</Button>}
     {run?.result && <><ArenaPlayback key={run.id} result={run.result} /><div className="product-buttons">

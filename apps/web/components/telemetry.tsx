@@ -68,10 +68,10 @@ export default function Telemetry({ world }: { world: World | null }) {
         <div className="histogram" role="img" aria-label={`Flooded land cell counts by depth: ${bins.map((bin) => `${bin.label} m, ${bin.cells}`).join('; ')}`}>
           <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 236, height: 80 }}>
             <BarChart data={bins} margin={{ top: 8, right: 0, left: 0, bottom: 0 }}>
-              <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: '#23313b' }} fontSize={9} stroke="#8a9ca7" tickMargin={7} interval={0} />
+              <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: '#aaaaaa' }} fontSize={9} stroke="#767676" tickMargin={7} interval={0} />
               <YAxis hide allowDecimals={false} />
-              <Tooltip cursor={{ fill: '#233339' }} contentStyle={{ background: '#182229', border: '1px solid #2a3d46', fontSize: 11, color: '#e1ecee' }} />
-              <Bar dataKey="cells" name="Cells" fill="#43c4aa" radius={[2, 2, 0, 0]} isAnimationActive={false} maxBarSize={31} />
+              <Tooltip cursor={{ fill: '#f7f7f7' }} contentStyle={{ background: '#ffffff', border: '1px solid #aaaaaa', fontSize: 11, color: '#1e2124' }} />
+              <Bar dataKey="cells" name="Cells" fill="#1e2124" radius={[2, 2, 0, 0]} isAnimationActive={false} maxBarSize={31} />
             </BarChart>
           </ResponsiveContainer>
         </div>

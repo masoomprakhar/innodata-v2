@@ -1,6 +1,20 @@
 # TerraForge
 
-TerraForge is a local research workspace for procedural disaster environments and Physical AI. It includes an interactive, deterministic flood simulator and a Visual Task Factory for synchronized synthetic observations and verified questions.
+TerraForge is a local research workspace for procedural disaster environments and Physical AI. Create a reproducible flood, capture sensor data, train agents, evaluate visual answers, and compare flights on the same terrain.
+
+![TerraForge workflow](docs/screenshots/workflow.png)
+
+## Follow a scenario through all five stages
+
+| Stage | Action | What carries forward |
+| --- | --- | --- |
+| [01 World Studio](http://127.0.0.1:3000/world) | Set the seed and weather, advance time, then select **Capture this world**. | Preset, seed, terrain parameters, weather, water level, and elapsed simulation time |
+| [02 Visual Task Factory](http://127.0.0.1:3000/visual-task-factory) | Generate a dataset, then choose **Continue to training** or **Evaluate dataset**. | Dataset ID, verified questions and the selected scenario |
+| [03 Agent Training](http://127.0.0.1:3000/agent-training) | Fly and save a demonstration. Choose **Continue to research** or compare a trained checkpoint. | Recording for replay or policy for comparison |
+| [04 Research Lab](http://127.0.0.1:3000/research) | Run a visual evaluation. Select **Inspect failures** or **Continue to benchmark**. | Evaluation ID and the dataset used for scoring |
+| [05 Benchmark Arena](http://127.0.0.1:3000/lab) | Compare controllers on a shared mission. Review synchronized playback, evidence and exports. | Saved benchmark and experiment history |
+
+The workspace bar reopens linked artifacts. Its selection survives a refresh in the same tab. **Clear workspace** removes those links and leaves saved files and history intact. Capturing another world starts a new selection. The [guided demo](http://127.0.0.1:3000/lab?panel=demo) also supports a recorded dataset for a quick walkthrough.
 
 ## Run locally
 
@@ -18,7 +32,7 @@ Start the web app in a second terminal.
 npm run dev
 ```
 
-Open [World Studio](http://127.0.0.1:3000). The [API reference](http://127.0.0.1:8000/docs) lists the versioned models and route payloads. The demo runs locally with procedural geometry and a bundled font. A WebGL 2-capable browser displays the scene. Software rendering works for browser tests.
+Open the [TerraForge workspace](http://127.0.0.1:3000) or go directly to [World Studio](http://127.0.0.1:3000/world). The [API reference](http://127.0.0.1:8000/docs) lists the versioned models and route payloads. The demo runs locally with procedural geometry and a bundled font. A WebGL 2-capable browser displays the scene. Software rendering works for browser tests.
 
 [World Studio screenshot](docs/screenshots/world-studio.png) · [Flood comparison screenshot](docs/screenshots/flood-comparison.png)
 

@@ -3,12 +3,14 @@
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Activity, ArrowDownToLine, Battery, ChevronRight, CircleAlert, Crosshair, Layers3, Plane, Radar, Radio, X } from 'lucide-react';
+import { Activity, ArrowDownToLine, Battery, CircleAlert, Crosshair, Plane, Radar, Radio, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { actionControls, algorithmNames, defaultMission, defaultTraining, type Diagnostics, type Episode, type Flight,
   type Frame, type Metric, type Mission, type Point3, type Run, type Training, type Transition } from '@/lib/agents';
 import { api, presets, type World } from '@/lib/world';
+import { useWorkflow, missionFromScenario } from '@/lib/workflow';
+import { StageTitle } from './workspace-shell';
 import { Button } from './ui/button';
 
 const Chase = dynamic(() => import('./agent-view'), { ssr: false });
@@ -67,7 +69,8 @@ function History({ rows, index, choose }: { rows: Transition[]; index?: number; 
 
 function FlightStudio({ flight, setFlight, world, setWorld, openReplay, report }: { flight: Flight | null; setFlight: (flight: Flight) => void; world: World | null;
   setWorld: (world: World) => void; openReplay: (key: string) => void; report: (error: string) => void }) {
-  const [config, setConfig] = useState(defaultMission);
+  const scenario = useWorkflow((state) => state.scenario);
+  const [config, setConfig] = useState(() => ({ ...defaultMission, ...missionFromScenario(scenario) }));
   const [mode, setMode] = useState<'rgb' | 'depth' | 'chase'>('rgb');
   const [follow, setFollow] = useState(true);
   const [intervention, setIntervention] = useState(false);
@@ -114,7 +117,11 @@ function FlightStudio({ flight, setFlight, world, setWorld, openReplay, report }
     blocked.current = true; setBusy(true);
     try {
       const result = await api<Flight>(`${root}/flights/${flightId}/${action}`, 'POST');
-      setFlight(result); if (result.episode) setSaved(result.episode);
+      setFlight(result);
+      if (result.episode) {
+        setSaved(result.episode);
+        useWorkflow.getState().attachRecording({ id: result.episode.id, label: 'Flight ' + result.episode.id.slice(0, 6) });
+      }
     } catch (reason) { report(errorMessage(reason)); }
     finally { blocked.current = false; setBusy(false); }
   }
@@ -200,6 +207,7 @@ function Replay({ episodeId, setEpisodeId, report }: { episodeId: string; setEpi
       {item.source}{item.policy ? ` · ${item.policy}` : ''} · {item.steps} actions · {item.id.slice(0, 6)}</option>)}</select></label>
     {episode && <><p className="agent-instruction">{episode.instruction}</p><dl><dt>Source</dt><dd>{episode.source}</dd><dt>Final outcome</dt><dd>{label(episode.metrics.outcome)}</dd>
       <dt>Recorded reward</dt><dd>{decimal(episode.recorded_reward)}</dd><dt>Corrections</dt><dd>{episode.expert_interventions}</dd></dl>
+      <Button asChild><Link href={`/research?episode=${episode.id}`}>Branch this recording →</Link></Button>
       <Button asChild><a href={`/api${root}/episodes/${episode.id}/export`}><ArrowDownToLine size={14} /> Export demonstration</a></Button></>}
   </div></section><section className="agent-panel"><Viewport frame={frame} world={world} path={path} mode={mode} setMode={setMode} follow={follow} setFollow={setFollow} />
     <div className="agent-timeline"><Button onClick={() => { if (index >= sequence.length) setIndex(0); setPlaying(!(playing && index < sequence.length)); }} disabled={!sequence.length}>
@@ -221,10 +229,10 @@ function RunMetrics({ metrics, replay }: { metrics: Metric[]; replay: (id: strin
     ['Collisions', latest?.collisions ?? '—'], ['Validation accuracy', percent(training?.validation_accuracy)]];
   return <><div className="agent-metrics training">{view.map(([name, value]) => <div key={name}><small>{name}</small><b>{value}</b></div>)}</div>
     {updates.length > 0 && <div className="agent-chart"><h3>Training curves</h3><ResponsiveContainer width="100%" height={170} initialDimension={{ width: 520, height: 170 }}>
-      <LineChart data={updates} margin={{ top: 14, right: 18, bottom: 0, left: 0 }}><XAxis dataKey="steps" stroke="#98a8b2" fontSize={10} />
-        <YAxis width={46} stroke="#98a8b2" fontSize={10} /><Tooltip contentStyle={{ background: '#17232b', color: '#f4fffe', border: '1px solid #304047' }} />
-        <Line dataKey="train_loss" name="BC loss" stroke="#66d8be" isAnimationActive={false} /><Line dataKey="validation_loss" name="Validation loss" stroke="#dca976" isAnimationActive={false} />
-        <Line dataKey="loss" name="PPO loss" stroke="#8be6a1" isAnimationActive={false} /><Line dataKey="mean_episode_reward" name="Mean reward" stroke="#80b8ef" isAnimationActive={false} />
+      <LineChart data={updates} margin={{ top: 14, right: 18, bottom: 0, left: 0 }}><XAxis dataKey="steps" stroke="#767676" fontSize={10} />
+        <YAxis width={46} stroke="#767676" fontSize={10} /><Tooltip contentStyle={{ background: '#ffffff', color: '#1e2124', border: '1px solid #aaaaaa' }} />
+        <Line dataKey="train_loss" name="BC loss" stroke="#1e2124" isAnimationActive={false} /><Line dataKey="validation_loss" name="Validation loss" stroke="#767676" isAnimationActive={false} />
+        <Line dataKey="loss" name="PPO loss" stroke="#aaaaaa" isAnimationActive={false} /><Line dataKey="mean_episode_reward" name="Mean reward" stroke="#1e2124" isAnimationActive={false} />
       </LineChart></ResponsiveContainer></div>}
     {evaluations.length > 0 && <div className="agent-results"><h3>Held-out evaluation</h3>{evaluations.slice(-6).map((item, index) => <article key={index}>
       <div><b>{item.policy}</b><p>{item.episodes} episodes · {decimal(item.mean_episode_reward)} mean reward · {percent(item.success_rate)} success · {percent(item.coverage)} coverage</p></div>
@@ -233,10 +241,11 @@ function RunMetrics({ metrics, replay }: { metrics: Metric[]; replay: (id: strin
   </>;
 }
 
-function TrainingPanel({ replay, report }: { replay: (run: string) => void; report: (reason: string) => void }) {
-  const [config, setConfig] = useState(defaultTraining);
+function TrainingPanel({ replay, report, initialRun }: { initialRun?: string; replay: (run: string) => void; report: (reason: string) => void }) {
+  const scenario = useWorkflow((state) => state.scenario);
+  const [config, setConfig] = useState(() => ({ ...defaultTraining, mission: { ...defaultTraining.mission, ...missionFromScenario(scenario) } }));
   const [runs, setRuns] = useState<Run[]>([]);
-  const [selected, setSelected] = useState('');
+  const [selected, setSelected] = useState(initialRun ?? '');
   const [run, setRun] = useState<Run | null>(null);
   const [busy, setBusy] = useState(false);
   const key = selected || runs[0]?.id;
@@ -288,7 +297,12 @@ function TrainingPanel({ replay, report }: { replay: (run: string) => void; repo
         {run && <div className="agent-tabs">
           {active.has(status) && <Button disabled={busy || status === 'stopping'} onClick={() => request('stop')}>Stop run</Button>}
           {!active.has(status) && (run.config.algorithm === 'bc' || run.config.algorithm === 'ppo') && <Button disabled={busy} onClick={() => request('resume')}>Resume training</Button>}
-          {run.checkpoint && <><Button disabled={busy || active.has(status)} onClick={() => request('evaluate')}>Evaluate checkpoint</Button>
+          {run.checkpoint && <><Button asChild><Link href="/lab" onClick={() => {
+            const algorithm = run.config.algorithm;
+            if (algorithm === 'bc' || algorithm === 'ppo') useWorkflow.getState().attachCheckpoint({
+              id: run.id, algorithm, label: algorithm.toUpperCase() + ' ' + run.id.slice(0, 6),
+            });
+          }}>Compare checkpoint →</Link></Button><Button disabled={busy || active.has(status)} onClick={() => request('evaluate')}>Evaluate checkpoint</Button>
             <Button asChild><a href={`/api${root}/runs/${run.id}/checkpoint/download`}><ArrowDownToLine size={14} /> Checkpoint</a></Button></>}
         </div>}</div>
         {run?.error && <p role="alert" className="agent-run-error">{run.error}</p>}
@@ -299,24 +313,25 @@ function TrainingPanel({ replay, report }: { replay: (run: string) => void; repo
   </div>;
 }
 
-export default function AgentStudio() {
-  const [tab, setTab] = useState<'flight' | 'training' | 'replay'>('flight');
+export default function AgentStudio({ initialRun, initialEpisode }: { initialRun?: string; initialEpisode?: string }) {
+  const dataset = useWorkflow((state) => state.dataset);
+  const [tab, setTab] = useState<'flight' | 'training' | 'replay'>(initialEpisode ? 'replay' : initialRun ? 'training' : 'flight');
   const [flight, setFlight] = useState<Flight | null>(null);
   const [world, setWorld] = useState<World | null>(null);
-  const [episode, setEpisode] = useState('');
+  const [episode, setEpisode] = useState(initialEpisode ?? '');
   const [error, setError] = useState('');
   const flightId = flight?.id;
   const openReplay = useCallback((id: string) => { setEpisode(id); setTab('replay'); }, []);
   useEffect(() => () => { if (flightId) void fetch(`/api${root}/flights/${flightId}`, { method: 'DELETE', keepalive: true }).catch(() => {}); }, [flightId]);
-  return <div className="agent-app"><header className="topbar"><Link className="brand" href="/"><div className="brand-icon"><Layers3 size={21} /></div><strong>Terra<span>Forge</span></strong></Link>
-    <div className="breadcrumb"><ChevronRight size={14} /><Link href="/">World Studio</Link><ChevronRight size={14} /><b>Agent Training</b></div>
-    <div className="top-actions"><Button asChild><Link href="/research">Research Lab</Link></Button><Button asChild><Link href="/visual-task-factory">Visual Task Factory</Link></Button></div></header>
-    <main className="agent-main"><div className="agent-title"><div><h1>Agent Training</h1><p>Fly simulated flood missions, record demonstrations, and evaluate learned policies.</p></div>
+  return <div className="agent-app">
+    <main className="agent-main"><StageTitle stage={2} description="Fly a mission, record demonstrations, or train a policy on simulated observations.">
+      <Button asChild><Link href={dataset ? `/research?dataset=${dataset.id}` : '/research'}>Continue to research →</Link></Button>
+    </StageTitle>
       <div className="agent-tabs">{([['flight', 'Flight Studio'], ['training', 'Training'], ['replay', 'Replay']] as const).map(([key, title]) => (
-        <Button key={key} variant="outline" aria-pressed={tab === key} onClick={() => setTab(key)}>{title}</Button>))}</div></div>
+        <Button key={key} variant="outline" aria-pressed={tab === key} onClick={() => setTab(key)}>{title}</Button>))}</div>
       {error && <div className="agent-error" role="alert"><CircleAlert size={16} />{error}<Button variant="icon" aria-label="Dismiss error" onClick={() => setError('')}><X size={14} /></Button></div>}
       {tab === 'flight' && <FlightStudio flight={flight} setFlight={setFlight} world={world} setWorld={setWorld} openReplay={openReplay} report={setError} />}
-      {tab === 'training' && <TrainingPanel replay={openReplay} report={setError} />}
+      {tab === 'training' && <TrainingPanel initialRun={initialRun} replay={openReplay} report={setError} />}
       {tab === 'replay' && <Replay episodeId={episode} setEpisodeId={setEpisode} report={setError} />}
     </main></div>;
 }

@@ -2,7 +2,7 @@ import asyncio
 from contextlib import asynccontextmanager
 from threading import RLock
 
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 
 from packages.agents.research import ResearchStudio
@@ -77,8 +77,8 @@ def create_app(database_url: str | None = None, dataset_path=None, agent_path=No
         return {'status': 'ok'}
 
     @app.post('/api/worlds', response_model=World, status_code=201)
-    def create(config: WorldConfig):
-        return register(Simulation(config))
+    def create(config: WorldConfig, elapsed: float = Query(0, ge=0, le=1e9)):
+        return register(Simulation(config, elapsed=elapsed))
 
     @app.get('/api/worlds/{key}', response_model=World)
     def get_world(key: str):

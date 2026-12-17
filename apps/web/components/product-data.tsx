@@ -8,6 +8,7 @@ import type { Annotation, Frame, Job, Modality } from '@/lib/task-factory';
 import { modalities } from '@/lib/task-factory';
 import { api, presets } from '@/lib/world';
 import { number, percent, print, type Evaluation, type Experiment, type ResearchResult, type Science, type VisualRow } from '@/lib/product';
+import { useWorkflow } from '@/lib/workflow';
 import { Coverage } from './product-arena';
 import { Button } from './ui/button';
 
@@ -19,7 +20,7 @@ type Version = { manifest: { schema_version: string; width: number; height: numb
 type Validation = { valid: boolean; checked_frames: number; checked_questions: number; sha256: string; issues: string[] };
 
 export function DatasetExplorer({ jobs, refresh }: { jobs: Job[]; refresh: () => void }) {
-  const [selected, setSelected] = useState('');
+  const [selected, setSelected] = useState(() => useWorkflow.getState().dataset?.id ?? '');
   const [query, setQuery] = useState('');
   const [split, setSplit] = useState('');
   const [preset, setPreset] = useState('');
@@ -101,7 +102,8 @@ export function FailureStudio({ experiments, refresh }: { experiments: Experimen
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   const eligible = experiments.filter((item) => item.kind === 'evaluation' && item.status === 'completed');
-  const run = key || eligible[0]?.id;
+  const selectedEvaluation = useWorkflow((state) => state.evaluation);
+  const run = key || eligible.find((item) => item.id === selectedEvaluation?.id)?.id || eligible[0]?.id;
   const row = evaluation?.items.find((item) => item.id === question && !item.correct) ?? evaluation?.items.find((item) => !item.correct);
   const rowId = row?.id;
   const dataset = evaluation?.dataset;
@@ -126,14 +128,14 @@ export function FailureStudio({ experiments, refresh }: { experiments: Experimen
     finally { setPending(false); }
   }
   return <div className="product-split"><section className="product-card"><h2>Failure selection</h2>
-    <label>Visual evaluation<select value={run ?? ''} onChange={(e) => { setKey(e.target.value); setQuestion(''); setFrame(''); setFailure(undefined); }}>
+    <label>Visual evaluation<select value={run ?? ''} onChange={(e) => { setKey(e.target.value); setEvaluation(undefined); setAdapted(''); setQuestion(''); setFrame(''); setFailure(undefined); }}>
       {!run && <option value="">No evaluations</option>}{eligible.map((item) => <option value={item.id} key={item.id}>{item.title} · {item.id.slice(0, 8)}</option>)}</select></label>
-    <label>Incorrect or missing answer<select value={row?.id ?? ''} onChange={(e) => { setQuestion(e.target.value); setFrame(''); setFailure(undefined); }}>
+    <label>Incorrect or missing answer<select value={row?.id ?? ''} onChange={(e) => { setQuestion(e.target.value); setAdapted(''); setFrame(''); setFailure(undefined); }}>
       {!row && <option value="">No failures</option>}{evaluation?.items.filter((item) => !item.correct).map((item) => <option value={item.id} key={item.id}>{item.id} · {item.category} · {item.split}</option>)}</select></label>
     <Button asChild><Link href="/research">Run visual evaluation</Link></Button>
     {row && row.split === 'test' && <p>Frozen test evidence is available for review. Scenario generation uses training and validation failures.</p>}
     <Button onClick={target} disabled={pending || !row || row.split === 'test'}>Generate similar scenario</Button>
-    {adapted && <p role="status">Scenario dataset queued · {adapted.slice(0, 8)}</p>}
+    {adapted && <p role="status"><Link href={`/visual-task-factory?dataset=${adapted}`}>Open targeted dataset · {adapted.slice(0, 8)} →</Link></p>}
   </section><section className="product-card"><h2>Failure analysis</h2>{error && <p role="alert" className="product-error">{error}</p>}
     {row && <><h3>{row.question}</h3><p>Prediction {row.prediction ?? 'Abstained'} · Verified answer {print(row.expected)} · Confidence {percent(row.confidence)} · {row.failure}</p>
       {!dataset && <p>This older evaluation predates saved evidence links. Run it again to inspect the frames.</p>}
@@ -211,8 +213,8 @@ export function ScientificDashboard({ experiments, jobs }: { experiments: Experi
       {!results?.flights.length && <p>Run a benchmark to populate recorded mission metrics.</p>}
     </section><section className="product-card"><h2>Training and world model</h2>{results?.curves.slice(0, 6).map((item) => <div key={item.id}><h3>{item.model} · training steps {item.points.at(-1)?.steps}</h3>
       {item.held_out && <p>Held-out evaluation after training · {item.held_out.episodes} missions · {percent(item.held_out.success_rate)} success · {percent(item.held_out.coverage)} coverage · mean reward {number(item.held_out.mean_episode_reward)}</p>}
-      <ResponsiveContainer width="100%" height={180} initialDimension={{ width: 600, height: 180 }}><LineChart data={item.points}><XAxis dataKey="steps" /><YAxis /><Tooltip contentStyle={{ background: '#17232b' }} />
-        <Line dataKey="mean_episode_reward" name="Episode reward" stroke="#56d8c4" isAnimationActive={false} /><Line dataKey="train_loss" name="Training loss" stroke="#ebac65" isAnimationActive={false} />
-        <Line dataKey="validation_accuracy" name="Validation accuracy" stroke="#91baff" isAnimationActive={false} /></LineChart></ResponsiveContainer></div>)}
+      <ResponsiveContainer width="100%" height={180} initialDimension={{ width: 600, height: 180 }}><LineChart data={item.points}><XAxis dataKey="steps" /><YAxis /><Tooltip contentStyle={{ background: '#ffffff' }} />
+        <Line dataKey="mean_episode_reward" name="Episode reward" stroke="#1e2124" isAnimationActive={false} /><Line dataKey="train_loss" name="Training loss" stroke="#767676" isAnimationActive={false} />
+        <Line dataKey="validation_accuracy" name="Validation accuracy" stroke="#aaaaaa" isAnimationActive={false} /></LineChart></ResponsiveContainer></div>)}
       {results?.learning.map((item) => <p key={item.id}>Latent MSE {item.latent_mse.map(number).join(' / ')} · Persistence {item.persistence_mse.map(number).join(' / ')}</p>)}</section></>;
 }

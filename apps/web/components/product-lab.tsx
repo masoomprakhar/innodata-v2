@@ -1,7 +1,6 @@
 'use client';
 
-import Link from 'next/link';
-import { Layers3, Trophy } from 'lucide-react';
+import { StageTitle } from './workspace-shell';
 import { useCallback, useEffect, useState } from 'react';
 import type { Experiment } from '@/lib/product';
 import type { Job } from '@/lib/task-factory';
@@ -15,7 +14,7 @@ const sections = { arena: 'Benchmark Arena', science: 'Scientific Evaluation', f
   experiments: 'Experiment History', demo: 'Guided Demo' };
 type Panel = keyof typeof sections;
 
-export default function ProductLab({ initial }: { initial: string }) {
+export default function ProductLab({ initial, initialRun }: { initial: string; initialRun?: string }) {
   const [panel, setPanel] = useState<Panel>(Object.hasOwn(sections, initial) ? initial as Panel : 'arena');
   const [jobs, setJobs] = useState<Job[]>([]);
   const [experiments, setExperiments] = useState<Experiment[]>([]);
@@ -26,13 +25,16 @@ export default function ProductLab({ initial }: { initial: string }) {
     }).catch((reason) => setError(String(reason)));
   }, []);
   useEffect(() => { refresh(); }, [refresh, panel]);
-  return <div className="product-app"><header className="topbar"><Link className="brand" href="/"><div className="brand-icon"><Layers3 size={21} /></div><strong>Terra<span>Forge</span></strong></Link>
-    <div className="breadcrumb"><Trophy size={15} /><b>{sections[panel]}</b></div><div className="top-actions"><Button asChild><Link href="/research">Research Lab</Link></Button>
-      <Button asChild><Link href="/">World Studio</Link></Button></div></header><main className="product-main">
-    <h1>{sections[panel]}</h1><nav aria-label="TerraForge lab sections">{Object.entries(sections).map(([key,name]) => <Button key={key} aria-pressed={panel === key}
-      onClick={() => setPanel(key as Panel)}>{name}</Button>)}</nav>
+  return <div className="product-app">
+    <main className="product-main">
+    <StageTitle stage={4} title={sections[panel]} />
+    <nav aria-label="TerraForge lab sections">{Object.entries(sections).map(([key,name]) => <Button key={key} aria-pressed={panel === key}
+      onClick={() => {
+        setPanel(key as Panel);
+        window.history.replaceState(null, '', '/lab?panel=' + key);
+      }}>{name}</Button>)}</nav>
     {error && <p className="product-error" role="alert">{error}</p>}
-    {panel === 'arena' && <ProductArena refresh={refresh} />}
+    {panel === 'arena' && <ProductArena initialRun={initialRun} refresh={refresh} />}
     {panel === 'science' && <ScientificDashboard experiments={experiments} jobs={jobs} />}
     {panel === 'failures' && <FailureStudio experiments={experiments} refresh={refresh} />}
     {panel === 'datasets' && <DatasetExplorer jobs={jobs} refresh={refresh} />}

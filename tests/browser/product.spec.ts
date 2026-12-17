@@ -21,7 +21,7 @@ test('guided demo produces verified results, matched playback, a branch and an e
   await page.keyboard.press('End');
   await expect(page.getByText('16 / 16')).toBeVisible();
   await expect(page.getByRole('img', { name: 'Fixed sweep camera view' })).toBeVisible();
-  await page.screenshot({ path: 'docs/screenshots/benchmark-arena.png' });
+  await page.screenshot({ path: 'docs/screenshots/benchmark-arena.png', fullPage: true });
   await next.click();
   await page.getByRole('button', { name: 'Replay alternative actions' }).click();
   await expect(page.getByRole('img', { name: 'Alternative branch' })).toBeVisible({ timeout: 55000 });
@@ -43,7 +43,7 @@ test('guided demo produces verified results, matched playback, a branch and an e
   const completion = page.getByRole('table').filter({ has: page.getByRole('columnheader', { name: 'Completion rate' }) });
   await expect(completion.getByRole('row').filter({ hasText: 'Fixed sweep' })).toContainText('1 / 1');
   if (process.env.TERRAFORGE_TEST_LEARNING === '1') await expect(page.getByText(/Held-out evaluation after training · 3 missions/)).toBeVisible();
-  await page.screenshot({ path: 'docs/screenshots/scientific-evaluation.png' });
+  await page.screenshot({ path: 'docs/screenshots/scientific-evaluation.png', fullPage: true });
   await page.getByRole('button', { name: 'Failure Analysis', exact: true }).click();
   await expect(page.getByRole('img', { name: 'Original observation' })).toBeVisible();
   await page.getByRole('button', { name: 'Dataset Explorer', exact: true }).click();

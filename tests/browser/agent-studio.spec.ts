@@ -5,7 +5,7 @@ test('Agent Studio teleoperates, records, replays, and runs local baselines', as
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (event) => { if (event.type() === 'error') errors.push(`${event.text()} (${event.location().url})`); });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Agent Training' }).click();
+  await page.getByRole('navigation', { name: 'Workflow stages' }).getByRole('link', { name: /Agent Training/ }).click();
   await expect(page.getByRole('heading', { name: 'Agent Training', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Launch mission' }).click();
   await expect(page.getByRole('img', { name: 'Drone RGB observation' })).toBeVisible();
@@ -23,7 +23,7 @@ test('Agent Studio teleoperates, records, replays, and runs local baselines', as
   await page.getByRole('button', { name: 'First person' }).click();
   await page.getByRole('button', { name: 'Save demonstration' }).click();
   await expect(page.getByText('Saved 2 actions')).toBeVisible();
-  await page.screenshot({ path: 'docs/screenshots/agent-flight-studio.png' });
+  await page.screenshot({ path: 'docs/screenshots/agent-flight-studio.png', fullPage: true });
   await page.getByRole('button', { name: 'Open replay' }).click();
   await expect(page.getByRole('button', { name: '2s · ascend' })).toBeVisible();
   await page.getByRole('button', { name: '2s · ascend' }).click();
@@ -38,6 +38,6 @@ test('Agent Studio teleoperates, records, replays, and runs local baselines', as
   await expect(page.locator('.agent-state')).toHaveText('completed', { timeout: 125_000 });
   await expect(page.getByRole('heading', { name: 'Held-out evaluation' })).toBeVisible();
   await expect(page.locator('.agent-results article')).toHaveCount(3);
-  await page.screenshot({ path: 'docs/screenshots/agent-training.png' });
+  await page.screenshot({ path: 'docs/screenshots/agent-training.png', fullPage: true });
   expect(errors).toEqual([]);
 });

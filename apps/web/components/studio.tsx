@@ -3,24 +3,22 @@
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import {
-  Activity, AlertTriangle, ArrowDownToLine, Box, BrainCircuit, Camera, ChevronDown, ChevronRight, CloudRain, Crosshair,
-  Database, FlaskConical, FolderOpen, Gauge, History, Layers3, Maximize, Mountain, Orbit, Pause, Play,
-  PanelLeftClose, PanelRightClose, Plus, RefreshCw, RotateCcw, Save, ScanLine, Settings2, SlidersHorizontal, SplitSquareHorizontal, StepForward,
-  Sun, Trash2, Trophy, Wind, X,
+  Activity, AlertTriangle, ArrowDownToLine, ArrowUpRight, Camera, ChevronDown, CloudRain, Crosshair,
+  FlaskConical, FolderOpen, Gauge, Layers3, Maximize, Mountain, Orbit, Pause, Play,
+  PanelLeftClose, PanelRightClose, Plus, RefreshCw, RotateCcw, Save, Settings2, SlidersHorizontal, SplitSquareHorizontal, StepForward,
+  Sun, Trash2, Wind, X,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useStudio } from '@/lib/studio';
+import { useWorkflow } from '@/lib/workflow';
 import { api, defaultConfig, presets, type CameraMode, type Config, type Parameters, type Preset, type Scenario, type State, type World } from '@/lib/world';
 import Telemetry, { MapInset } from './telemetry';
 import { Button } from './ui/button';
+import { StageTitle } from './workspace-shell';
 
 const View = dynamic(() => import('./world-view'), { ssr: false, loading: () => <div className="viewport-message">Loading 3D renderer…</div> });
 const modules = [
-  { name: 'World Studio', icon: Layers3 }, { name: 'Simulation Lab', icon: FlaskConical },
-  { name: 'Visual Task Factory', icon: ScanLine, phase: 2 }, { name: 'Agent Training', icon: Crosshair, phase: 3 },
-  { name: 'Research Lab', icon: BrainCircuit, phase: 4 },
-  { name: 'Benchmark Arena', icon: Trophy, phase: 5 }, { name: 'Dataset Explorer', icon: Database, phase: 2 },
-  { name: 'Experiment History', icon: History, phase: 5 }, { name: 'Settings', icon: Settings2 },
+  { name: 'World Studio', icon: Layers3 }, { name: 'Simulation Lab', icon: FlaskConical }, { name: 'Settings', icon: Settings2 },
 ];
 const cameras = [{ mode: 'orbit', name: 'Orbit', icon: Orbit }, { mode: 'satellite', name: 'Satellite', icon: Layers3 },
   { mode: 'drone', name: 'Drone', icon: Camera }] as const;
@@ -32,7 +30,7 @@ function Slider({ label, value, min, max, step, format, onChange, icon }: {
 }) {
   return <label className="slider-label"><span>{icon}{label}<output>{format(value)}</output></span>
     <input aria-label={label} type="range" min={min} max={max} step={step} value={value}
-      style={{ background: `linear-gradient(to right, #46cfb0 ${(value - min) / (max - min) * 100}%, #25363e 0%)` }}
+      style={{ background: `linear-gradient(to right, var(--ink) ${(value - min) / (max - min) * 100}%, var(--line) 0%)` }}
       onChange={(event) => onChange(event.target.valueAsNumber)} />
   </label>;
 }
@@ -46,7 +44,7 @@ const sessionKey = 'terraforge-active-world';
 
 function labelError(error: unknown) { return error instanceof Error ? error.message : 'The simulation request failed.'; }
 
-export default function Studio() {
+export default function Studio({ restoreSnapshot }: { restoreSnapshot: boolean }) {
   const router = useRouter();
   const { world, playing, mode, altitude, comparison, labels, resetView, set } = useStudio();
   const [active, setActive] = useState('World Studio');
@@ -84,11 +82,16 @@ export default function Studio() {
     let live = true;
     if (!firstRequest.current) {
       const saved = sessionStorage.getItem(sessionKey);
-      firstRequest.current = (saved ? api<World>(`/worlds/${saved}`).catch(() => api<World>('/worlds', 'POST', defaultConfig)) : api<World>('/worlds', 'POST', defaultConfig));
+      const snapshot = useWorkflow.getState().scenario;
+      const create = () => snapshot
+        ? api<World>(`/worlds?elapsed=${snapshot.elapsed}`, 'POST', snapshot.config)
+        : api<World>('/worlds', 'POST', defaultConfig);
+      firstRequest.current = saved && !(restoreSnapshot && snapshot)
+        ? api<World>(`/worlds/${saved}`).catch(create) : create();
     }
     void firstRequest.current.then((result) => { if (live) adopt(result, true); }).catch((reason) => { if (live) setError(labelError(reason)); });
     return () => { live = false; };
-  }, [adopt, connectionAttempt]);
+  }, [adopt, connectionAttempt, restoreSnapshot]);
 
   useEffect(() => {
     if (!world?.id) return;
@@ -250,7 +253,6 @@ export default function Studio() {
   const environment = presets[world?.config.preset ?? defaultConfig.preset];
   const elapsed = world?.elapsed ?? 0;
   const timelineScale = Math.max(60, Math.ceil(elapsed / 60) * 60);
-  const activeModule = modules.find((item) => item.name === active);
 
   useEffect(() => {
     function shortcut(event: KeyboardEvent) {
@@ -268,29 +270,28 @@ export default function Studio() {
     set({ mode: next, altitude: cameraAltitudes[next], resetView: resetView + 1 });
   }
 
+  function captureWorld() {
+    set({ playing: false });
+    flushParameters();
+    void enqueue(async () => {
+      const current = useStudio.getState().world;
+      if (!current) return;
+      useWorkflow.getState().start({ config: current.config, elapsed: current.elapsed });
+      router.push('/visual-task-factory?source=world');
+    });
+  }
+
   return <div className="app-shell">
-    <header className="topbar">
-      <div className="brand"><div className="brand-icon"><Layers3 size={21} strokeWidth={1.9} /></div><strong>Terra<span>Forge</span></strong></div>
-      <div className="breadcrumb"><ChevronRight size={14} /><span>Workspace</span><ChevronRight size={14} /><b>{active}</b></div>
-      <div className="top-actions">
-        <span className="connection"><i data-live={!!world} /> {world ? 'Engine online' : 'Engine connecting'}</span>
+    <div className="world-title"><StageTitle stage={0} description="Configure a seeded environment and compare the flood with its baseline.">
         <Button onClick={openScenarios} aria-label="Open saved scenarios" title="Saved scenarios"><FolderOpen size={16} /><span>Scenarios</span></Button>
         <Button onClick={exportWorld} disabled={!world} title="Export world snapshot"><ArrowDownToLine size={16} /><span>Export</span></Button>
-        <Button variant="default" onClick={() => { setName(environment); setModal('save'); }} disabled={!world}><Save size={15} /><span>Save scenario</span></Button>
-      </div>
-    </header>
+        <Button onClick={() => { setName(environment); setModal('save'); }} disabled={!world}><Save size={15} /><span>Save scenario</span></Button>
+        <Button variant="default" onClick={captureWorld} disabled={!world || busy}>Capture this world <ArrowUpRight size={16} /></Button>
+    </StageTitle></div>
 
     <div className={`workbench ${controlsOpen ? '' : 'without-controls'} ${telemetryOpen ? '' : 'without-telemetry'}`}>
-      <nav className="rail" aria-label="Workspace modules">
-        {modules.map(({ name: title, icon: Icon }) => <button type="button" key={title} title={title} aria-label={title} aria-current={active === title ? 'page' : undefined} onClick={() => {
-          if (title === 'Visual Task Factory') router.push('/visual-task-factory');
-          else if (title === 'Dataset Explorer') router.push('/lab?panel=datasets');
-          else if (title === 'Agent Training') router.push('/agent-training');
-          else if (title === 'Research Lab') router.push('/research');
-          else if (title === 'Benchmark Arena') router.push('/lab');
-          else if (title === 'Experiment History') router.push('/lab?panel=experiments');
-          else setActive(title);
-        }}><Icon size={19} strokeWidth={1.7} /></button>)}
+      <nav className="rail" aria-label="World tools">
+        {modules.map(({ name: title, icon: Icon }) => <button type="button" key={title} title={title} aria-label={title} aria-pressed={active === title} onClick={() => setActive(title)}><Icon size={19} strokeWidth={1.7} /></button>)}
       </nav>
 
       <aside className="parameters panel" aria-label="Environment configuration">
@@ -321,10 +322,10 @@ export default function Studio() {
       </aside>
 
       <main className="stage">
-        <div className="stage-head"><div><div className="stage-kicker"><Box size={13} /> {active}</div><h1>{activeModule?.phase ? active : environment}</h1></div>
-          {!activeModule?.phase && <div className="stage-meta"><span className="state-badge" data-playing={playing}><i />{playing ? 'Running' : world ? 'Paused' : 'Initializing'}</span><span className="extent">640 × 512 m</span>
+        <div className="stage-head"><h2>{environment}</h2>
+          <div className="stage-meta"><span className="state-badge" data-playing={playing}><i />{playing ? 'Running' : world ? 'Paused' : 'Initializing'}</span><span className="extent">640 × 512 m</span>
             <Button variant="icon" aria-pressed={controlsOpen} title="Toggle environment controls ([)" aria-label="Toggle environment controls" onClick={() => setControlsOpen(!controlsOpen)}><PanelLeftClose size={15} /></Button>
-            <Button variant="icon" aria-pressed={telemetryOpen} title="Toggle telemetry (])" aria-label="Toggle telemetry" onClick={() => setTelemetryOpen(!telemetryOpen)}><PanelRightClose size={15} /></Button></div>}
+            <Button variant="icon" aria-pressed={telemetryOpen} title="Toggle telemetry (])" aria-label="Toggle telemetry" onClick={() => setTelemetryOpen(!telemetryOpen)}><PanelRightClose size={15} /></Button></div>
         </div>
         <div className="viewport" ref={viewport}>
           {world && <div className={`canvas-layout ${comparison ? 'is-comparing' : ''}`}>
@@ -332,7 +333,7 @@ export default function Studio() {
             <div className="canvas-panel"><View world={world} locked={comparison} />{comparison && <span className="comparison-tag">After · {meters(world.flood.surface)}</span>}</div>
           </div>}
           {!world && <div className="viewport-message">{error ? <Button onClick={() => { firstRequest.current = null; setError(''); setConnectionAttempt((n) => n + 1); }}>Reconnect simulation</Button> : 'Generating the seeded environment…'}</div>}
-          {world && !activeModule?.phase && <>
+          {world && <>
             <div className="camera-tools" aria-label="Camera modes">
               {cameras.map(({ mode: key, name: title, icon: Icon }) => <button key={key} type="button" aria-pressed={mode === key} onClick={() => changeCamera(key)}><Icon size={14} />{title}</button>)}
             </div>
@@ -344,7 +345,6 @@ export default function Studio() {
             {!comparison && <MapInset world={world} />}
             <div className="viewport-readout"><i /> Water surface <strong>{meters(world.flood.surface)}</strong></div>
           </>}
-          {activeModule?.phase && <div className="module-overlay"><activeModule.icon size={32} /><h2>{active}</h2><p>Planned for Step {activeModule.phase} of TerraForge.</p><Button onClick={() => setActive('World Studio')}>Return to World Studio</Button></div>}
           {active === 'Settings' && <section className="floating-panel"><h2>Viewport settings</h2>
             <Slider label="Camera altitude" value={altitude} min={80} max={700} step={5} format={meters} onChange={(value) => set({ altitude: value })} />
             <label className="check"><input type="checkbox" checked={labels} onChange={(event) => set({ labels: event.target.checked })} /> Civic roof markers</label>

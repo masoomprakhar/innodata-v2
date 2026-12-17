@@ -25,7 +25,7 @@ test('Task Factory renders aligned frames, scores a challenge and exports the da
   await page.getByRole('button', { name: 'Instances', exact: true }).click();
   await expect(page.getByRole('img', { name: /^Instances observation/ })).toBeVisible();
   await page.getByRole('button', { name: 'RGB', exact: true }).click();
-  const jobId = await page.locator('.factory-export a').first().getAttribute('href').then((url) => url?.split('/')[4]);
+  const jobId = await page.getByRole('link', { name: 'Dataset ZIP' }).getAttribute('href').then((url) => url?.split('/')[4]);
   const questions = await page.request.get(`/api/visual/jobs/${jobId}/questions`).then((result) => result.json());
   expect(questions).toHaveLength(18);
   expect(questions.every((item: object) => !('answer' in item))).toBeTruthy();
@@ -41,7 +41,7 @@ test('Task Factory renders aligned frames, scores a challenge and exports the da
   await expect(page.getByRole('status')).toHaveText('Correct');
   await page.getByRole('button', { name: 'Reveal ground truth' }).click();
   await expect(page.locator('.factory-reveal output')).toHaveText(String(answer.answer));
-  await page.screenshot({ path: 'docs/screenshots/visual-task-factory.png' });
+  await page.screenshot({ path: 'docs/screenshots/visual-task-factory.png', fullPage: true });
   await page.getByRole('button', { name: 'Exit challenge' }).click();
   await expect(page.getByRole('button', { name: 'Depth', exact: true })).toBeEnabled();
   response = await page.request.get(`/api/visual/jobs/${jobId}/export/zip`);

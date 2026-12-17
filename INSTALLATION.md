@@ -14,7 +14,7 @@ npm.cmd run build
 uv run --no-sync python -m scripts.start_local
 ```
 
-Set `$env:TERRAFORGE_BROWSER_CHANNEL = 'chrome'` in the startup terminal to use installed Chrome for capture. Open [World Studio](http://127.0.0.1:3000).
+Set `$env:TERRAFORGE_BROWSER_CHANNEL = 'chrome'` in the startup terminal to use installed Chrome for capture. Open the [TerraForge workspace](http://127.0.0.1:3000) or go directly to [World Studio](http://127.0.0.1:3000/world).
 
 ## Linux and Arch Linux
 

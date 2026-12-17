@@ -41,6 +41,7 @@ class DatasetConfig(Schema):
     storage_limit_mb: int = Field(default=256, ge=16, le=2048)
     scenario_parameters: Parameters | None = None
     fixed_world_seed: Seed | None = None
+    scenario_elapsed: float | None = Field(default=None, ge=0, le=1e9)
     curriculum_pool: Literal['train', 'adaptive_validation'] | None = None
 
     @property
@@ -57,6 +58,8 @@ class DatasetConfig(Schema):
 
     @model_validator(mode='after')
     def combinations(self):
+        if self.scenario_elapsed is not None and (self.fixed_world_seed is None or self.scenario_parameters is None):
+            raise ValueError('Snapshot capture requires a fixed seed and scenario parameters')
         if (self.curriculum_pool or self.fixed_world_seed is not None) and (self.environments != 1 or len(self.presets) != 1):
             raise ValueError('A fixed world seed requires one environment and one preset')
         for values in (self.presets, self.categories, self.viewpoints, self.difficulty):

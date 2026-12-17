@@ -40,5 +40,9 @@ def test_world_lifecycle_websocket_and_saved_scenario_survive_restart(tmp_path):
 def test_world_config_validation(tmp_path):
     url = f'sqlite:///{(tmp_path / "validation.sqlite3").as_posix()}'
     with TestClient(create_app(url, tmp_path / 'datasets', tmp_path / 'agents')) as client:
+        assert client.post('/api/worlds?elapsed=-1', json={}).status_code == 422
+        snapshot = client.post('/api/worlds?elapsed=30', json={'parameters': {'water_level': 4, 'rain': .5, 'speed': 2}})
+        assert snapshot.json()['elapsed'] == 30
+        assert snapshot.json()['flood']['surface'] == 4.27
         assert client.post('/api/worlds', json={'seed': -1}).status_code == 422
         assert client.post('/api/worlds', json={'parameters': {'water_level': 15}}).status_code == 422

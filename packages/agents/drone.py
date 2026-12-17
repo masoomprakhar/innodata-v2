@@ -43,6 +43,8 @@ class MissionConfig(Schema):
     preset: Preset = 'village'
     seed: Seed = 240517
     water_level: float = Field(default=7.5, ge=0, le=12)
+    scenario_parameters: Parameters | None = None
+    scenario_elapsed: float = Field(default=0, ge=0, le=1e9)
     max_steps: int = Field(default=64, ge=8, le=400)
     required_cells: int = Field(default=16, ge=1, le=100)
     required_assessments: int = Field(default=1, ge=0, le=12)
@@ -88,8 +90,10 @@ class TerraForgeDroneEnv(gym.Env):
             self.world_index += 1
         else:
             self.world_seed = seed % 2**32 if seed is not None else int(self.np_random.integers(0, 2**32))
-        self.world = Simulation(WorldConfig(preset=self.config.preset, seed=self.world_seed,
-                                           parameters=Parameters(water_level=self.config.water_level, fog=.08))).snapshot()
+        parameters = self.config.scenario_parameters or Parameters(fog=.08)
+        world_config = WorldConfig(preset=self.config.preset, seed=self.world_seed,
+                                   parameters=parameters.model_copy(update={'water_level': self.config.water_level}))
+        self.world = Simulation(world_config, elapsed=self.config.scenario_elapsed).snapshot()
         self.scene = SensorScene(self.world)
         col, row = self.scene.cell(-152, 110)
         self.position = np.array([-152., max(32., self.scene.height[row, col] + 14), 110.])

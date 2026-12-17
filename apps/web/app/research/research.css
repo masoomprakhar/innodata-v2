@@ -1,44 +1,44 @@
-.research-app { min-height: 100vh; background: #0e151b; }
-.research-main { max-width: 1520px; margin: 0 auto; padding: 21px; }
-.research-main > header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
-.research-main h1 { font-size: 28px; font-weight: 700; letter-spacing: -.7px; }
-.research-main > header svg { color: var(--teal); }
+.research-app { min-height: 100vh; background: var(--soft); }
+.research-main { max-width: 1480px; margin: 0 auto; padding: 21px; }
 .research-main nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
 .research-layout { display: grid; grid-template-columns: minmax(220px, 285px) minmax(0, 1fr); gap: 12px; align-items: start; }
-.research-card { min-width: 0; padding: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: auto; }
-.research-card h2 { font-weight: 650; border-bottom: 1px solid var(--line); margin: 0 -14px 12px; padding: 0 14px 11px; }
+.research-card { min-width: 0; padding: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; overflow: auto; }
+.research-card h2 { font-weight: 500; border-bottom: 1px solid var(--line); margin: 0 -14px 12px; padding: 0 14px 11px; }
 .research-card h3 { font-size: 13px; font-weight: 620; margin: 13px 0 6px; }
 .research-card form { display: grid; gap: 10px; }
-.research-card label { display: block; color: var(--muted); font-size: 11px; }
+.research-card label { display: block; color: var(--muted); font-size: 13px; }
 .research-card label select, .research-card label input:not([type='checkbox']) { display: block; width: 100%; margin-top: 4px; }
 .research-card select { text-overflow: ellipsis; }
 .research-card .research-check { display: flex; align-items: center; gap: 6px; }
-.research-card input { accent-color: var(--teal); }
-.research-card p, .research-card small { color: var(--muted); font-size: 11px; }
+.research-card input { accent-color: var(--ink); }
+.research-card p, .research-card small { color: var(--muted); font-size: 13px; }
 .research-card small { display: block; margin: 4px 0; }
 .research-card p { margin: 8px 0; }
-.research-card ul { padding: 6px 16px; font-family: var(--mono); font-size: 11px; }
-.research-card details { margin: 8px 0; color: var(--muted); font-size: 11px; }
+.research-card ul { padding: 6px 16px; font-family: var(--mono); font-size: 13px; }
+.research-card details { margin: 8px 0; color: var(--muted); font-size: 13px; }
 .research-card details code { overflow-wrap: anywhere; }
 .research-output > label { width: min(390px, 100%); }
 .research-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 10px 0; }
-.research-metrics > div { padding: 8px; background: #17232b; border: 1px solid var(--line); border-radius: 5px; }
-.research-metrics dt { color: var(--muted); font-size: 10px; }
-.research-metrics dd { color: #afe9da; font: 13px var(--mono); margin: 4px 0 0; overflow-wrap: anywhere; }
-.research-card table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 8px; }
+.research-metrics > div { padding: 8px; background: var(--soft); border: 1px solid var(--line); border-radius: 4px; }
+.research-metrics dt { color: var(--muted); font-size: 12px; }
+.research-metrics dd { color: var(--ink); font: 13px var(--mono); margin: 4px 0 0; overflow-wrap: anywhere; }
+.research-card table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
 .research-card th, .research-card td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
-.research-card th { color: #a1b7c3; }
+.research-card th { color: var(--ink); }
 .research-card td:last-child { font-family: var(--mono); }
-.research-card td a { color: var(--teal); }
-.research-output .research-status { color: #a6e6d5; font-family: var(--mono); }
-.research-error { background: #392529; color: #f1b8a8 !important; padding: 8px; margin: 6px 0 12px; border-radius: 5px; }
+.research-card td a { color: var(--ink); }
+.research-output .research-status { color: var(--ink); font-family: var(--mono); }
+.research-error { background: var(--soft); color: var(--ink) !important; padding: 8px; margin: 6px 0 12px; border-radius: 4px; }
 .research-views { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
 .research-views:has(> section) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .research-views figure { margin: 0; }
-.research-views figcaption { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+.research-views figcaption { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
 .research-capture img { width: 100%; height: auto; image-rendering: pixelated; border-radius: 4px; }
-.research-map-grid { aspect-ratio: 4 / 3; position: relative; overflow: hidden; background-color: #1a262d; border: 1px solid var(--line); border-radius: 4px;
-  background-image: linear-gradient(#35424b 1px, transparent 1px),linear-gradient(90deg,#35424b 1px,transparent 1px); background-size: 3.57% 4.55%; }
-.research-map-grid i { position: absolute; width: 3.57%; height: 4.55%; opacity: .9; }
-.research-map-grid b { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #b2f4d1; }
+.research-map-grid { aspect-ratio: 4 / 3; position: relative; overflow: hidden; background-color: var(--soft); border: 1px solid var(--line); border-radius: 4px;
+  background-image: linear-gradient(#414548 1px, transparent 1px),linear-gradient(90deg,#414548 1px,transparent 1px); background-size: 3.57% 4.55%; }
+.research-map-grid i { position: absolute; width: 3.57%; height: 4.55%; }
+.research-legend { display: flex; flex-wrap: wrap; gap: 5px 12px; margin-top: 8px; }
+.research-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.research-legend i { width: 11px; height: 11px; border: 1px solid var(--line); }
+.research-map-grid b { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--soft); }
 @media(max-width:760px) { .research-layout { grid-template-columns: 1fr; } .research-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

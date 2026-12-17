@@ -151,7 +151,10 @@ class JobManager:
                                                     parameters=params.model_copy(update={'water_level': 0})))
                 baseline = simulation.snapshot()
                 simulation.patch(ParameterPatch(water_level=params.water_level if config.scenario_parameters else 4.8 + (environment['seed'] % 31) / 10))
-                simulation.step(60)
+                if config.scenario_elapsed is None:
+                    simulation.step(60)
+                else:
+                    simulation.step(config.scenario_elapsed / params.speed)
                 flooded = simulation.snapshot()
                 for ordinal in range(config.observations):
                     check()
@@ -163,7 +166,8 @@ class JobManager:
                         if worker is None:
                             worker = resources.enter_context(self.renderer(cancel, root.parent / 'capture.log'))
                         pair = ordinal // 2
-                        world = flooded if ordinal % 2 else baseline
+                        single_snapshot = config.scenario_elapsed is not None and config.observations == 1
+                        world = flooded if single_snapshot or ordinal % 2 else baseline
                         payload = dict(world=world.model_dump(mode='json'), view=config.viewpoints[pair % len(config.viewpoints)],
                                        angle=(index + pair) % 8, width=config.resolution, height=config.height)
                         result = worker.frame(payload)

@@ -2,11 +2,13 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowDownToLine, Box, Check, ChevronRight, CircleAlert, Database, Eye, Layers3, ScanLine, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowDownToLine, Box, Check, CircleAlert, Database, Eye, ScanLine, SlidersHorizontal, X } from 'lucide-react';
 import { useEffect, useState, type PointerEvent } from 'react';
 import { api, presets } from '@/lib/world';
 import { categoryLabels, estimatedBytes, initialDataset, modalities, type Annotation, type Box as Bounds, type Category,
   type DatasetConfig, type Frame, type Job, type Modality, type Question, type Score, type Truth } from '@/lib/task-factory';
+import { useWorkflow, type ScenarioSnapshot } from '@/lib/workflow';
+import { StageTitle } from './workspace-shell';
 import { Button } from './ui/button';
 
 const jobsPath = '/visual/jobs';
@@ -26,22 +28,26 @@ function NumberField({ label, value, change, min, max }: { label: string; value:
 
 function FactoryForm({ config, set, submit, busy }: { config: DatasetConfig; set: (value: DatasetConfig) => void; submit: () => void; busy: boolean }) {
   const estimate = estimatedBytes(config);
+  const fixed = config.fixed_world_seed != null;
   const update = <K extends keyof DatasetConfig>(key: K, value: DatasetConfig[K]) => set({ ...config, [key]: value });
   return <form className="factory-form" onSubmit={(event) => { event.preventDefault(); submit(); }}>
     <h2><SlidersHorizontal size={16} /> Generation settings</h2>
     <div className="factory-form-body">
+      {fixed && <div className="snapshot-info"><strong>{presets[config.presets[0]]}</strong>
+        <p>Seed {config.fixed_world_seed} · {config.scenario_parameters?.water_level} m water · {config.scenario_elapsed ?? 60} s</p>
+        <Button type="button" onClick={() => set(initialDataset)}>Use custom settings</Button></div>}
       <label>Dataset name<input required maxLength={80} value={config.name} onChange={(event) => update('name', event.target.value)} /></label>
       <div className="factory-fields">
-        <NumberField label="Environments" value={config.environments} min={1} max={30} change={(value) => update('environments', value)} />
+        {!fixed && <NumberField label="Environments" value={config.environments} min={1} max={30} change={(value) => update('environments', value)} />}
         <NumberField label="Frames / environment" value={config.observations} min={1} max={16} change={(value) => update('observations', value)} />
         <NumberField label="Questions" value={config.questions} min={1} max={3000} change={(value) => update('questions', value)} />
         <label>Resolution<select value={config.resolution} onChange={(event) => update('resolution', Number(event.target.value))}>
           {[256, 384, 512, 768].map((size) => <option key={size} value={size}>{size} × {size * .75}</option>)}
         </select></label>
       </div>
-      <fieldset><legend>Environment presets</legend>{(Object.keys(presets) as DatasetConfig['presets']).map((preset) => <label className="factory-check" key={preset}>
+      {!fixed && <fieldset><legend>Environment presets</legend>{(Object.keys(presets) as DatasetConfig['presets']).map((preset) => <label className="factory-check" key={preset}>
         <input type="checkbox" checked={config.presets.includes(preset)} onChange={() => update('presets', toggle(config.presets, preset))} />{presets[preset]}
-      </label>)}</fieldset>
+      </label>)}</fieldset>}
       <fieldset><legend>Camera viewpoints</legend><div className="factory-pills">{(['orbit', 'satellite', 'drone'] as const).map((view) => <label className="factory-check" key={view}>
         <input type="checkbox" checked={config.viewpoints.includes(view)} onChange={() => update('viewpoints', toggle(config.viewpoints, view))} />{view}
       </label>)}</div></fieldset>
@@ -53,7 +59,7 @@ function FactoryForm({ config, set, submit, busy }: { config: DatasetConfig; set
       <fieldset><legend>Difficulty</legend><div className="factory-pills">{(['basic', 'intermediate', 'advanced'] as const).map((key) => <label className="factory-check" key={key}>
         <input type="checkbox" checked={config.difficulty.includes(key)} onChange={() => update('difficulty', toggle(config.difficulty, key))} />{key}
       </label>)}</div></fieldset>
-      <details><summary>Weather, splits, and limits</summary>
+      {!fixed && <details><summary>Weather, splits, and limits</summary>
         <fieldset><legend>Weather distribution (%)</legend><div className="factory-fields three">{(['clear', 'haze', 'rain'] as const).map((key) => (
           <NumberField key={key} label={key} value={config.weather[key]} min={0} max={100} change={(value) => update('weather', { ...config.weather, [key]: value })} />
         ))}</div></fieldset>
@@ -64,7 +70,7 @@ function FactoryForm({ config, set, submit, busy }: { config: DatasetConfig; set
           <NumberField label="Seed" value={config.seed} min={0} max={4294967295} change={(value) => update('seed', value)} />
           <NumberField label="Storage limit (MB)" value={config.storage_limit_mb} min={16} max={2048} change={(value) => update('storage_limit_mb', value)} />
         </div>
-      </details>
+      </details>}
     </div>
     <div className="factory-form-footer"><span>Estimated storage <b>{Number.isFinite(estimate) ? megabytes(estimate) : '—'}</b></span>
       <Button type="submit" variant="default" disabled={busy || estimate > config.storage_limit_mb * 1024 ** 2}><ScanLine size={15} /> Generate dataset</Button>
@@ -126,10 +132,19 @@ function Preview({ job, frame, modality, annotations, question, challenge, answe
   </div>;
 }
 
-export default function TaskFactory({ showHistory }: { showHistory: boolean }) {
-  const [config, setConfig] = useState(initialDataset);
+function captureConfig(snapshot: ScenarioSnapshot): DatasetConfig {
+  const { parameters, preset, seed } = snapshot.config;
+  const weather = parameters.rain > .35 ? 'rain' : parameters.fog > .3 ? 'haze' : 'clear';
+  return { ...initialDataset, name: presets[preset] + ' · ' + seed, environments: 1, presets: [preset], seed,
+    fixed_world_seed: seed, scenario_parameters: parameters, scenario_elapsed: snapshot.elapsed,
+    weather: { clear: 0, rain: 0, haze: 0, [weather]: 100 } };
+}
+
+export default function TaskFactory({ showHistory, initialId, fromWorld }: { showHistory: boolean; initialId?: string; fromWorld: boolean }) {
+  const workspace = useWorkflow();
+  const [config, setConfig] = useState(() => fromWorld && workspace.scenario ? captureConfig(workspace.scenario) : initialDataset);
   const [jobs, setJobs] = useState<Job[]>([]);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(initialId ?? (fromWorld ? '' : null));
   const [frames, setFrames] = useState<Frame[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [annotations, setAnnotations] = useState<Annotation[]>([]);
@@ -154,13 +169,22 @@ export default function TaskFactory({ showHistory }: { showHistory: boolean }) {
 
   useEffect(() => {
     let live = true;
+    let pendingId = initialId;
     const update = () => void api<Job[]>(jobsPath).then((items) => {
-      if (live) { setJobs(items); setSelected((value) => value ?? items[0]?.id ?? null); }
+      if (!live) return;
+      setJobs(items);
+      setSelected((value) => value ?? items[0]?.id ?? null);
+      if (pendingId) {
+        const saved = items.find((item) => item.id === pendingId);
+        if (saved) setConfig(saved.config);
+        else setError('This dataset is no longer available. Open generation history to choose another.');
+        pendingId = undefined;
+      }
     }).catch((reason) => { if (live) setError(errorText(reason)); });
     update();
     const timer = setInterval(update, 1400);
     return () => { live = false; clearInterval(timer); };
-  }, []);
+  }, [initialId]);
 
   useEffect(() => {
     if (!selected || !status) return;
@@ -231,15 +255,12 @@ export default function TaskFactory({ showHistory }: { showHistory: boolean }) {
   const bytes = job?.estimated_bytes ?? 0;
 
   return <div className="factory-app">
-    <header className="topbar"><Link className="brand" href="/"><div className="brand-icon"><Layers3 size={21} /></div><strong>Terra<span>Forge</span></strong></Link>
-      <div className="breadcrumb"><ChevronRight size={14} /><Link href="/">World Studio</Link><ChevronRight size={14} /><b>Visual Task Factory</b></div>
-      <div className="top-actions"><Button asChild><Link href="/">World Studio</Link></Button></div>
-    </header>
     <main className="factory-main">
-      <header className="factory-title"><div><h1>Visual Task Factory</h1><p>Capture simulated observations and evaluate answers against verified scene data.</p></div>
+      <StageTitle stage={1} description="Capture sensor views and verify questions against the simulated scene.">
         <div className="factory-tabs" aria-label="Factory view"><Button variant={history ? 'ghost' : 'outline'} aria-pressed={!history} onClick={() => setHistory(false)}><ScanLine size={15} /> Factory</Button>
           <Button variant={history ? 'outline' : 'ghost'} aria-pressed={history} onClick={() => setHistory(true)}><Database size={15} /> Generation history</Button></div>
-      </header>
+        {done && job && <Button variant="default" asChild><Link href="/agent-training" onClick={() => workspace.attachDataset(job)}>Continue to training →</Link></Button>}
+      </StageTitle>
       {error && <div className="factory-error" role="alert"><CircleAlert size={16} />{error}<Button variant="icon" aria-label="Dismiss error" onClick={() => setError('')}><X size={15} /></Button></div>}
       {history ? <section className="factory-history"><h2>Datasets</h2>{!jobs.length && <p>No datasets have been generated.</p>}
         {jobs.map((item) => <article key={item.id}><div><b>{item.config.name}</b><small>{new Date(item.created_at).toLocaleString()} · {item.completed_frames}/{item.total_frames} observations · {item.status}</small></div>
@@ -270,7 +291,8 @@ export default function TaskFactory({ showHistory }: { showHistory: boolean }) {
               <Button asChild variant="ghost"><a download={`${frame.id}.npy`} href={`/api${jobsPath}/${job.id}/frames/${frame.id}/asset/depth-npy`}>Depth NPY</a></Button></>}
           </div></div>}
           {done && job?.statistics && <div className="factory-summary"><div className="factory-summary-head"><h3>Dataset statistics</h3><span>{job.statistics.environments} environments · {job.statistics.frames} frames · {job.statistics.questions} questions · {megabytes(job.statistics.archive_bytes)} ZIP</span></div>
-            <div className="factory-export">{[['zip', 'Dataset ZIP'], ['jsonl', 'Questions JSONL'], ['coco', 'COCO'], ['parquet', 'Parquet']].map(([key, label]) => (
+            <div className="factory-export">
+              <Button asChild><Link href={`/research?dataset=${job.id}`} onClick={() => workspace.attachDataset(job)}>Evaluate dataset →</Link></Button>{[['zip', 'Dataset ZIP'], ['jsonl', 'Questions JSONL'], ['coco', 'COCO'], ['parquet', 'Parquet']].map(([key, label]) => (
               <Button asChild key={key}><a href={`/api${jobsPath}/${job.id}/export/${key}`}><ArrowDownToLine size={13} />{label}</a></Button>))}</div>
             <details><summary>Category and split distribution</summary>
               <div className="factory-distribution">{Object.entries(job.statistics.categories).map(([key, count]) => <div key={key}><span>{categoryLabels[key as Category]}</span>
@@ -300,7 +322,7 @@ export default function TaskFactory({ showHistory }: { showHistory: boolean }) {
             <div className="factory-reveal"><Button disabled={busy || Boolean(truth)} onClick={reveal}><Eye size={14} /> Reveal ground truth</Button>
               {truth && <output><strong>{Array.isArray(truth.answer) ? JSON.stringify(truth.answer) : String(truth.answer)}</strong></output>}
             </div>
-            {job && <Button asChild><Link href={`/research?dataset=${job.id}&question=${question.id}`}>Evaluate this question</Link></Button>}
+            {job && <Button asChild><Link onClick={() => workspace.attachDataset(job)} href={`/research?dataset=${job.id}&question=${question.id}`}>Evaluate this question</Link></Button>}
           </>}
         </div></section>
       </div>}

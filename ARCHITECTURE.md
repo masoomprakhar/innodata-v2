@@ -1,4 +1,24 @@
-# TerraForge Step 1 architecture
+# TerraForge architecture
+
+## Connected workspace
+
+The Next.js home page and shared navigation use the same ordered stage definitions in `apps/web/lib/workflow-stages.ts`. The internal `/capture` renderer has no navigation or controls. The design tokens in `apps/web/app/design-system.css` use Alliance No. 1 and No. 2 when available locally, with bundled Inter Variable as the fallback. Semantic segmentation, sensors and terrain retain their data colors.
+
+```mermaid
+flowchart LR
+  W[World Studio] -->|Snapshot| F[Visual Task Factory]
+  F -->|Scenario| A[Agent Training]
+  F -->|Dataset or question| R[Research Lab]
+  A -->|Recording| R
+  A -->|Checkpoint| B[Benchmark Arena]
+  R -->|Evaluation| B
+  B -->|Eligible failures| C[Adaptive curriculum]
+  C -->|New job| F
+```
+
+The workflow store in `apps/web/lib/workflow.ts` persists the scenario configuration and artifact references in tab-scoped session storage. Pages hydrate the selection before using it to initialize controls. Dataset, episode, run and panel query parameters let the user reopen server records. The store does not contain policy observations, answer keys, credentials or model weights.
+
+For a captured world, the Python worker renders a dry baseline paired with the selected flood snapshot. A single-frame snapshot captures just the selected state. The worker converts elapsed simulation time into step duration using the simulation speed. A mission rebuilds the same terrain and flood in Python. Independently sampled training and held-out evaluation seeds still govern policy experiments. Standalone dataset generation retains its default 60-second step.
 
 ```mermaid
 flowchart LR

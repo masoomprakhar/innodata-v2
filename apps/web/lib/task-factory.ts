@@ -8,9 +8,10 @@ export type Category = keyof typeof categoryLabels;
 export type Camera = 'orbit' | 'satellite' | 'drone';
 export type Split = 'train' | 'validation' | 'test';
 export type Weather = 'clear' | 'haze' | 'rain';
-import type { Preset } from './world';
+import type { Parameters, Preset } from './world';
 
 export type DatasetConfig = {
+  fixed_world_seed?: number | null; scenario_parameters?: Parameters | null; scenario_elapsed?: number | null;
   name: string; environments: number; observations: number; questions: number; presets: Preset[];
   viewpoints: Camera[]; categories: Category[]; weather: Record<Weather, number>; difficulty: ('basic' | 'intermediate' | 'advanced')[];
   resolution: number; seed: number; splits: Record<Split, number>; storage_limit_mb: number;

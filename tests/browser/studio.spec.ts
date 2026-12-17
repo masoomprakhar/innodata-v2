@@ -7,11 +7,14 @@ test('World Studio controls, comparison, presets, playback and scenario persiste
     if (message.type() === 'error') errors.push(`${message.text()} (${message.location().url})`);
   });
   await page.goto('/');
+  await expect(page.getByRole('img', { name: /flooded riverside village/ })).toBeVisible();
+  await page.screenshot({ path: 'docs/screenshots/workflow.png', fullPage: true });
+  await page.getByRole('link', { name: 'Open World Studio' }).click();
   await expect(page.getByRole('heading', { name: 'Riverside Indian Village' })).toBeVisible();
   await expect(page.locator('.canvas-panel canvas[data-rendered]')).toBeVisible();
   await expect(page.getByText('Live connection')).toBeVisible();
   await expect(page.getByTestId('flooded-land')).toHaveText(/%/);
-  await page.screenshot({ path: 'docs/screenshots/world-studio.png' });
+  await page.screenshot({ path: 'docs/screenshots/world-studio.png', fullPage: true });
 
   const initial = await page.getByTestId('flooded-land').innerText();
   await page.getByRole('slider', { name: 'Water level' }).focus();
@@ -27,7 +30,7 @@ test('World Studio controls, comparison, presets, playback and scenario persiste
   await page.getByRole('button', { name: 'Before and after' }).click();
   await expect(page.locator('.canvas-panel canvas[data-rendered]')).toHaveCount(2);
   await expect(page.getByText('Before · 0.0 m')).toBeVisible();
-  await page.screenshot({ path: 'docs/screenshots/flood-comparison.png' });
+  await page.screenshot({ path: 'docs/screenshots/flood-comparison.png', fullPage: true });
   await page.getByRole('button', { name: 'Before and after' }).click();
   await page.getByRole('button', { name: 'Drone' }).click();
   await expect(page.getByRole('button', { name: 'Drone' })).toHaveAttribute('aria-pressed', 'true');

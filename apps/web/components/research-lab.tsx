@@ -2,7 +2,8 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { BrainCircuit, ChevronRight, Layers3 } from 'lucide-react';
+import { StageTitle } from './workspace-shell';
+import { useWorkflow, missionFromScenario } from '@/lib/workflow';
 import { useEffect, useState } from 'react';
 import { actionControls, type Episode, type Frame, type Run as TrainingRun } from '@/lib/agents';
 import type { Job, Question } from '@/lib/task-factory';
@@ -47,13 +48,16 @@ function Capture({ view, title }: { view?: View; title: string }) {
     src={`data:image/png;base64,${view.rgb}`} />}</figure>;
 }
 
+const mapColors = { Assessed: '#fff', Observed: '#aaa', Uncertain: '#767676', Unexplored: 'var(--ink)' };
+
 function Map({ cells, sites = [] }: { cells: Cell[]; sites?: { position: number[] }[] }) {
   return <figure className="research-map"><figcaption>Agent-observed map</figcaption>
     <div className="research-map-grid" role="img" aria-label={`${cells.length} observed cells and ${sites.length} estimated sites`}>
       {cells.map((cell) => <i key={`${cell.x},${cell.z}`} style={{ left: `${(cell.x + 14) / 28 * 100}%`, top: `${(cell.z + 11) / 22 * 100}%`,
-        background: cell.assessed ? '#61d7a4' : cell.uncertainty > .28 ? '#b58246' : '#3d8179' }} />)}
+        background: cell.assessed ? mapColors.Assessed : cell.uncertainty > .28 ? mapColors.Uncertain : mapColors.Observed }} />)}
       {sites.map(({ position }, i) => <b key={i} style={{ left: `${(position[0] / 24 + 14) / 28 * 100}%`, top: `${(position[2] / 24 + 11) / 22 * 100}%` }} />)}
-    </div><small>Green assessed · amber uncertain · gray unexplored</small></figure>;
+    </div><small className="research-legend">{Object.entries(mapColors).map(([label, background]) =>
+      <span key={label}><i aria-hidden="true" style={{ background }} />{label}</span>)}</small></figure>;
 }
 
 function MissionView({ result }: { result: Result }) {
@@ -105,15 +109,19 @@ function Output({ result }: { result: Result }) {
   return null;
 }
 
-export default function ResearchLab({ initialDataset, initialQuestion }: { initialDataset: string; initialQuestion: string }) {
-  const [panel, setPanel] = useState<Panel>('evaluation');
+export default function ResearchLab({ initialDataset, initialQuestion, initialRun, initialEpisode }: {
+  initialDataset: string; initialQuestion: string; initialRun?: string; initialEpisode?: string;
+}) {
+  const workspace = useWorkflow();
+  const scenario = workspace.scenario;
+  const [panel, setPanel] = useState<Panel>(initialEpisode ? 'branch' : 'evaluation');
   const [setup, setSetup] = useState<Setup>();
   const [datasets, setDatasets] = useState<Job[]>([]);
   const [episodes, setEpisodes] = useState<Episode[]>([]);
   const [training, setTraining] = useState<TrainingRun[]>([]);
   const [history, setHistory] = useState<Run[]>([]);
   const [curriculum, setCurriculum] = useState<Pools>({ history: [], frozen_seeds: [] });
-  const [dataset, setDataset] = useState(initialDataset);
+  const [dataset, setDataset] = useState(initialDataset || workspace.dataset?.id || '');
   const [questions, setQuestions] = useState<Question[]>([]);
   const [question, setQuestion] = useState(initialQuestion);
   const [provider, setProvider] = useState('heuristic');
@@ -122,7 +130,7 @@ export default function ResearchLab({ initialDataset, initialQuestion }: { initi
   const [tokens, setTokens] = useState(512);
   const [mode, setMode] = useState('heuristic');
   const [run, setRun] = useState<Run>();
-  const [seed, setSeed] = useState(240517);
+  const [seed, setSeed] = useState(scenario?.config.seed ?? 240517);
   const [steps, setSteps] = useState(12);
   const [horizon, setHorizon] = useState(2);
   const [epochs, setEpochs] = useState(4);
@@ -133,7 +141,7 @@ export default function ResearchLab({ initialDataset, initialQuestion }: { initi
   const [evaluation, setEvaluation] = useState('');
   const [difficulty, setDifficulty] = useState(5);
   const [pool, setPool] = useState('train');
-  const [preset, setPreset] = useState('village');
+  const [preset, setPreset] = useState<string>(scenario?.config.preset ?? 'village');
   const [drones, setDrones] = useState(3);
   const [messages, setMessages] = useState(30);
   const [dropout, setDropout] = useState(false);
@@ -149,11 +157,20 @@ export default function ResearchLab({ initialDataset, initialQuestion }: { initi
       if (!live) return;
       const completed = jobs.filter((job) => job.status === 'completed');
       setSetup(settings); setDatasets(completed); setDataset((old) => completed.some((item) => item.id === old) ? old : completed[0]?.id ?? '');
-      setEpisodes(records); setEpisode(records[0]?.id ?? ''); setTraining(policies.filter((item) => item.checkpoint));
-      setPolicy(policies.find((item) => item.checkpoint)?.id ?? ''); setHistory(runs.filter((item) => item.kind in modes)); setCurriculum(pools);
+      setEpisodes(records);
+      const preferred = initialEpisode ?? useWorkflow.getState().recording?.id;
+      setEpisode(records.find((item) => item.id === preferred)?.id ?? records[0]?.id ?? '');
+      if (initialRun && runs.some((item) => item.id === initialRun && item.kind in modes)) {
+        void api<Run>(`${endpoint}/runs/${initialRun}`).then((item) => {
+          if (live) { setRun(item); setPanel(item.kind); }
+        }).catch((reason) => { if (live) setError(explain(reason)); });
+      }
+      setTraining(policies.filter((item) => item.checkpoint));
+      const checkpointId = useWorkflow.getState().checkpoint?.id;
+      setPolicy(policies.find((item) => item.checkpoint && item.id === checkpointId)?.id ?? policies.find((item) => item.checkpoint)?.id ?? ''); setHistory(runs.filter((item) => item.kind in modes)); setCurriculum(pools);
     }).catch((reason) => { if (live) setError(explain(reason)); });
     return () => { live = false; };
-  }, []);
+  }, [initialRun, initialEpisode]);
 
   useEffect(() => {
     if (!dataset) return;
@@ -171,6 +188,9 @@ export default function ResearchLab({ initialDataset, initialQuestion }: { initi
         setRun(item);
         if (item.status !== 'running') {
           setHistory((rows) => [item, ...rows.filter((row) => row.id !== item.id)]);
+          if (item.kind === 'evaluation' && item.status === 'completed') {
+            useWorkflow.getState().attachEvaluation({ id: item.id, label: 'Evaluation ' + item.id.slice(0, 6) });
+          }
           if (item.kind === 'training' && item.status === 'completed') setSetup((settings) => settings && { ...settings, checkpoint: true });
         }
       }).catch((reason) => { if (live) setError(explain(reason)); });
@@ -181,7 +201,7 @@ export default function ResearchLab({ initialDataset, initialQuestion }: { initi
   async function submit() {
     setError(''); setBusy(true);
     const model = { provider, external_opt_in: consent, max_requests: budget, max_tokens: tokens };
-    const mission = { seed, preset, max_steps: steps };
+    const mission = { ...missionFromScenario(scenario), seed, preset, max_steps: steps };
     const data = { evaluation: { ...model, dataset, question: question || null }, training: { epochs },
       mission: { ...model, mission, mode, horizon, policy: policy || null }, branch: { episode, frame, actions },
       cooperation: { mission, drones, messages, dropout }, curriculum: { evaluation, difficulty, pool, preset } };
@@ -189,7 +209,15 @@ export default function ResearchLab({ initialDataset, initialQuestion }: { initi
       if (panel === 'curriculum') {
         const entry = await api<Entry>(`${endpoint}/curriculum`, 'POST', data.curriculum);
         setCurriculum((current) => ({ ...current, history: [...current.history, entry] }));
-      } else setRun(await api<Run>(`${endpoint}/${panel}`, 'POST', data[panel]));
+      } else {
+        const submitted = await api<Run>(`${endpoint}/${panel}`, 'POST', data[panel]);
+        if (panel === 'evaluation') {
+          const selected = datasets.find((job) => job.id === dataset);
+          if (selected) workspace.attachDataset(selected);
+          if (submitted.status === 'completed') workspace.attachEvaluation({ id: submitted.id, label: 'Evaluation ' + submitted.id.slice(0, 6) });
+        }
+        setRun(submitted);
+      }
     } catch (reason) { setError(explain(reason)); }
     finally { setBusy(false); }
   }
@@ -200,10 +228,11 @@ export default function ResearchLab({ initialDataset, initialQuestion }: { initi
   const selectedEpisode = episodes.find((entry) => entry.id === episode);
   const numeric = (title: string, value: number, change: (value: number) => void, min: number, max: number) =>
     <label key={title}>{title}<input min={min} max={max} required type="number" value={Number.isNaN(value) ? '' : value} onChange={(event) => change(event.target.valueAsNumber)} /></label>;
-  return <div className="research-app"><header className="topbar"><Link className="brand" href="/"><div className="brand-icon"><Layers3 size={21} /></div><strong>Terra<span>Forge</span></strong></Link>
-    <div className="breadcrumb"><ChevronRight size={14} /><Link href="/">World Studio</Link><ChevronRight size={14} /><b>Research Lab</b></div>
-    <div className="top-actions"><Button asChild><Link href="/agent-training">Agent Training</Link></Button></div></header>
-    <main className="research-main"><header><BrainCircuit size={21} /><h1>Research Lab</h1></header>
+  return <div className="research-app">
+    <main className="research-main"><StageTitle stage={3} description="Evaluate visual answers, compare decisions, and build a targeted curriculum.">
+      {workspace.evaluation && <Button asChild><Link href="/lab?panel=failures">Inspect failures</Link></Button>}
+      <Button variant="default" asChild><Link href="/lab">Continue to benchmark →</Link></Button>
+    </StageTitle>
       <nav aria-label="Research experiments">{(Object.keys(modes) as Panel[]).map((key) =>
         <Button key={key} aria-pressed={panel === key} onClick={() => { setPanel(key); setError(''); }}>{modes[key]}</Button>)}</nav>
       {error && <p className="research-error" role="alert">{error}</p>}
@@ -211,6 +240,7 @@ export default function ResearchLab({ initialDataset, initialQuestion }: { initi
         <form onSubmit={(event) => { event.preventDefault(); void submit(); }}>
           {panel === 'evaluation' && <><label>Dataset<select required value={dataset} onChange={(event) => { setDataset(event.target.value); setQuestion(''); }}>
             <option value="">Choose a dataset</option>{datasets.map((item) => <option key={item.id} value={item.id}>{item.config.name}</option>)}</select></label>
+            {!datasets.length && <Link href="/visual-task-factory">Create a dataset →</Link>}
             <label>Question<select value={question} onChange={(event) => setQuestion(event.target.value)}><option value="">All questions</option>
               {questions.map((item) => <option key={item.id} value={item.id}>{item.id} · {item.question}</option>)}</select></label></>}
           {panel === 'training' && <><p>Train a predictive world model and an instruction-conditioned policy from recorded trajectories.</p>{numeric('Epochs', epochs, setEpochs, 1, 20)}
@@ -248,7 +278,7 @@ export default function ResearchLab({ initialDataset, initialQuestion }: { initi
         <section className="research-card research-output"><h2>{panel === 'curriculum' ? 'Scenario pools' : 'Experiment results'}</h2>
           {panel === 'curriculum' ? <><p>Frozen benchmark seeds {curriculum.frozen_seeds.join(' · ')}</p><table><thead><tr><th>Pool</th><th>Target</th><th>Difficulty</th><th>Source accuracy</th><th>Dataset</th></tr></thead>
             <tbody>{[...curriculum.history].reverse().map((entry) => <tr key={entry.dataset}><td>{entry.pool}</td><td>{entry.failure}</td><td>{entry.difficulty}</td><td>{pct(entry.observed_accuracy)}</td>
-              <td><Link href={`/visual-task-factory?view=history`}>{entry.seed}</Link></td></tr>)}</tbody></table></> : <>
+              <td><Link href={`/visual-task-factory?dataset=${entry.dataset}`}>{entry.seed}</Link></td></tr>)}</tbody></table></> : <>
             <label>Run history<select value={run?.id ?? ''} onChange={(event) => { const key = event.target.value; if (key) void api<Run>(`${endpoint}/runs/${key}`).then(setRun).catch((reason) => setError(explain(reason))); }}>
               <option value="">Select a run</option>{running && run && !history.some((item) => item.id === run.id) && <option value={run.id}>{modes[run.kind]} · running</option>}
               {history.map((item) => <option key={item.id} value={item.id}>{modes[item.kind]} · {item.status} · {item.id.slice(0, 8)}</option>)}</select></label>

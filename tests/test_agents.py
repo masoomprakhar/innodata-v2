@@ -11,6 +11,27 @@ from packages.agents.drone import Action, MissionConfig, TerraForgeDroneEnv
 from packages.agents.episodes import EpisodeStore, unpack_obs
 from packages.agents.train import rollout
 from packages.agents.training import holdout_seeds
+from packages.simulation.engine import Simulation
+from packages.simulation.schema import Parameters, WorldConfig
+
+
+def test_drone_uses_the_selected_world_snapshot():
+    params = Parameters(water_level=6.3, rain=.65, fog=.22, density=.42, speed=4, elevation=1.2)
+    simulator = Simulation(WorldConfig(preset='urban', seed=81237, parameters=params))
+    simulator.step(12.5)
+    snapshot = simulator.snapshot()
+    config = MissionConfig(preset=snapshot.config.preset, seed=snapshot.config.seed, water_level=params.water_level,
+                           scenario_parameters=params, scenario_elapsed=snapshot.elapsed)
+    env = TerraForgeDroneEnv(config)
+    try:
+        observation, _ = env.reset(seed=config.seed)
+        assert env.world.elapsed == 50
+        assert env.world.config == snapshot.config
+        assert env.world.layout == snapshot.layout
+        assert env.world.flood == snapshot.flood
+        assert set(observation) == {'rgb', 'depth', 'sensors'}
+    finally:
+        env.close()
 
 
 def test_gym_observations_deterministic_and_modes_share_dynamics():
