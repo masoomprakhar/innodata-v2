@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
-    cli = argparse.ArgumentParser(description='Run the TerraForge API and web application locally')
+    cli = argparse.ArgumentParser(description='Run the Kernle AI API and web application locally')
     cli.add_argument('--dev', action='store_true', help='Run Next development mode instead of the built web app')
     args = cli.parse_args()
     node = shutil.which('node')
@@ -25,7 +25,7 @@ def main():
     try:
         for command in commands:
             processes.append(subprocess.Popen(command, cwd=ROOT, env=env))
-        print('TerraForge http://127.0.0.1:3000 · Ctrl+C to stop', flush=True)
+        print('Kernle AI http://127.0.0.1:3000 · Ctrl+C to stop', flush=True)
         while all(child.poll() is None for child in processes):
             sleep(.5)
         return next((child.returncode for child in processes if child.returncode is not None), 1)

@@ -8,13 +8,13 @@ import numpy as np
 from packages.datasets.artifacts import json_write, read_json
 
 from .baselines import POLICIES, Baseline
-from .drone import TerraForgeDroneEnv
+from .drone import KernleDroneEnv
 from .episodes import EpisodeStore, transition, unpack_obs
 from .training import TrainConfig, holdout_seeds
 
 
 def rollout(config, seed, policy, store=None, source=None):
-    env = TerraForgeDroneEnv(config)
+    env = KernleDroneEnv(config)
     try:
         obs, _ = env.reset(seed=seed)
         action_for = Baseline(policy, seed, config.max_steps) if isinstance(policy, str) else policy
@@ -192,7 +192,7 @@ def reinforce(run):
     config = run.config
 
     def make(index):
-        return lambda: TerraForgeDroneEnv(config.mission, world_seeds=seeds[index::config.environments] or seeds)
+        return lambda: KernleDroneEnv(config.mission, world_seeds=seeds[index::config.environments] or seeds)
 
     env = VecMonitor(DummyVecEnv([make(index) for index in range(config.environments)]))
     checkpoint = run.folder / 'policy.zip'

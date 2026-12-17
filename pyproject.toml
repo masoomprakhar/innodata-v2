@@ -1,7 +1,7 @@
 [project]
-name = "terraforge"
+name = "kernle-ai"
 version = "0.1.0"
-description = "TerraForge disaster simulation workspace"
+description = "Kernle AI disaster simulation workspace"
 requires-python = ">=3.12,<3.15"
 dependencies = [
     "fastapi>=0.129,<1", "uvicorn[standard]>=0.38,<1", "pydantic>=2.12,<3",

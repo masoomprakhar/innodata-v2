@@ -51,7 +51,7 @@ class CurriculumTrain(Schema):
 
 
 def router(studio):
-    routes = APIRouter(prefix='/api/product', tags=['TerraForge product'])
+    routes = APIRouter(prefix='/api/product', tags=['Kernle AI product'])
 
     def call(function, *args):
         try:
@@ -130,7 +130,7 @@ def router(studio):
             path = studio.agents.runs / key.hex / 'metrics.json'
             item['metrics'] = read_json(path) if path.is_file() else []
         result = item.get('result', {})
-        filename = f'terraforge-{key.hex[:10]}.{kind}'
+        filename = f'kernle-ai-{key.hex[:10]}.{kind}'
         headers = {'Content-Disposition': f'attachment; filename="{filename}"'}
         if kind == 'json':
             return Response(json.dumps(item, indent=2), media_type='application/json', headers=headers)

@@ -25,7 +25,7 @@ def export(store, keys, output):
         'done': {'dtype': 'bool', 'shape': (1,), 'names': None},
         'intervention': {'dtype': 'bool', 'shape': (1,), 'names': None},
     }
-    dataset = LeRobotDataset.create(repo_id='local/terraforge-drone', root=output, fps=1, robot_type='simulated_drone',
+    dataset = LeRobotDataset.create(repo_id='local/kernle-ai-drone', root=output, fps=1, robot_type='simulated_drone',
                                    features=features, use_videos=False)
     try:
         for key in keys:

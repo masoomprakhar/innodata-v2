@@ -1,8 +1,8 @@
-# TerraForge architecture
+# Kernle AI architecture
 
 ## Connected workspace
 
-The Next.js home page and shared navigation use the same ordered stage definitions in `apps/web/lib/workflow-stages.ts`. The internal `/capture` renderer has no navigation or controls. The design tokens in `apps/web/app/design-system.css` use Alliance No. 1 and No. 2 when available locally, with bundled Inter Variable as the fallback. Semantic segmentation, sensors and terrain retain their data colors.
+The Next.js home page and shared navigation use the same ordered stage definitions in `apps/web/lib/workflow-stages.ts`. The internal `/capture` renderer has no navigation or controls. The design tokens in `apps/web/app/design-system.css` use locally bundled Inter Variable at weight 500 for display text and weight 400 for body text, following the supplied Intercom design reference’s font-substitute guidance. Semantic segmentation, sensors and terrain retain their data colors.
 
 ```mermaid
 flowchart LR
@@ -96,7 +96,7 @@ flowchart LR
     Drone --> Records[Replay and training metrics]
 ```
 
-The Teleoperation API and Gymnasium call the same `TerraForgeDroneEnv` with the same actions, motion, rewards, and lightweight pinhole observations. The browser’s third-person camera uses the shared Three.js world scene and the authoritative drone trajectory for review. Its terrain and annotation data are separate from the drone’s policy observation contract. RGB and depth in flight, recording, replay, and learning come from the Python sensor renderer. Terrain, connected water from Step 1, roads, roofs, and vegetation are rasterized to a 4 m surface for ray marching and collision checks.
+The Teleoperation API and Gymnasium call the same `KernleDroneEnv` with the same actions, motion, rewards, and lightweight pinhole observations. The browser’s third-person camera uses the shared Three.js world scene and the authoritative drone trajectory for review. Its terrain and annotation data are separate from the drone’s policy observation contract. RGB and depth in flight, recording, replay, and learning come from the Python sensor renderer. Terrain, connected water from Step 1, roads, roofs, and vegetation are rasterized to a 4 m surface for ray marching and collision checks.
 
 Live missions are held in the API process. Completed episode files contain paired observations, camera transforms, actions, and diagnostic rewards. Training and model evaluation run in an isolated local Python subprocess. The API reads atomically published metrics and sends a cooperative stop signal. Each checkpoint algorithm owns its own model and optimizer or SB3 state. `TERRAFORGE_AGENTS_DIR` controls the local run and episode store. Use one API or CLI run manager per directory.
 
@@ -104,7 +104,7 @@ See [training contract and experiments](docs/agent-training.md) for the observat
 
 ## Step 4 research experiments
 
-The Research Lab submits bounded background jobs through `/api/research`. Provider adapters receive only participant-facing observations and task context. Python validates model outputs before scoring answers or executing an action in `TerraForgeDroneEnv`. The world model and VLA-lite share recorded sensor data through the Parquet reader and use held-out world seeds. The learned planner uses an action-conditioned latent rollout and compares predicted outcomes with verified simulation transitions. Counterfactual replay restores snapshots across alternative sequences. The curriculum reads only eligible non-test predictions, records its source, and launches a targeted capture job. See [Research Lab](docs/research-lab.md) for model setup and experiment boundaries.
+The Research Lab submits bounded background jobs through `/api/research`. Provider adapters receive only participant-facing observations and task context. Python validates model outputs before scoring answers or executing an action in `KernleDroneEnv`. The world model and VLA-lite share recorded sensor data through the Parquet reader and use held-out world seeds. The learned planner uses an action-conditioned latent rollout and compares predicted outcomes with verified simulation transitions. Counterfactual replay restores snapshots across alternative sequences. The curriculum reads only eligible non-test predictions, records its source, and launches a targeted capture job. See [Research Lab](docs/research-lab.md) for model setup and experiment boundaries.
 
 ## Final product integration
 

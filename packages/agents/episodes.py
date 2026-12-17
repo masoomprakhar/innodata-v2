@@ -14,7 +14,7 @@ from PIL import Image
 
 from packages.datasets.artifacts import json_write, read_json
 
-from .drone import Action, TerraForgeDroneEnv
+from .drone import Action, KernleDroneEnv
 from .sensors import FAR, HEIGHT, WIDTH
 
 
@@ -115,7 +115,7 @@ class EpisodeStore:
         from .drone import MissionConfig
 
         episode = self.meta(key)
-        env = TerraForgeDroneEnv(MissionConfig.model_validate(episode['config']), execution='interactive')
+        env = KernleDroneEnv(MissionConfig.model_validate(episode['config']), execution='interactive')
         try:
             env.reset(seed=episode['world_seed'])
             return env.world

@@ -81,7 +81,7 @@ def router(studio):
     @routes.get('/episodes/{key}/export')
     def export(key: UUID):
         filename = call(studio.store.file, key.hex, 'demonstration.zip')
-        return FileResponse(filename, filename=f'terraforge-{key.hex[:10]}-demonstration.zip')
+        return FileResponse(filename, filename=f'kernle-ai-{key.hex[:10]}-demonstration.zip')
 
     @routes.get('/runs')
     def runs():
@@ -114,6 +114,6 @@ def router(studio):
         state = call(studio.run, key.hex)
         if state['checkpoint'] not in ('policy.pt', 'policy.zip'):
             raise HTTPException(404, 'No checkpoint is available')
-        return FileResponse(studio.runs / key.hex / state['checkpoint'], filename=f'terraforge-{key.hex[:10]}-{state["checkpoint"]}')
+        return FileResponse(studio.runs / key.hex / state['checkpoint'], filename=f'kernle-ai-{key.hex[:10]}-{state["checkpoint"]}')
 
     return routes

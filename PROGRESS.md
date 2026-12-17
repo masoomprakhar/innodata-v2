@@ -1,4 +1,4 @@
-# TerraForge progress
+# Kernle AI progress
 
 ## Step 1 — Foundation and interactive 3D world
 
@@ -25,7 +25,7 @@ The model uses a connected uniform water surface, a single API worker, and a fix
 - The workspace includes a live observation preview, sensor modality tabs, annotation overlays, question evidence, a human challenge, generation history, and ZIP, COCO, JSONL, PNG, NumPy, and Parquet exports.
 - Fourteen Python tests passed, including known-scene visibility, math and scoring, split isolation, and dataset export reload after cancellation and resume. ESLint, TypeScript, Ruff, and the dependency lock check passed.
 - Both Chrome workflows passed. Playwright verified the existing World Studio controls and the factory’s four-frame capture, modality switching, human scoring, answer reveal, export, and generation history. Both browser runs reported no console errors.
-- The [reference archive](docs/sample/terraforge-reference.zip) was generated from all three presets. It contains 12 synchronized captures at 256 × 192 and 54 verified questions across all 14 categories. Validation reopened PNG, NumPy, Parquet, COCO, and JSONL data and checked pixel alignment, stable IDs, boxes, and split isolation. Each of the three splits contains four frames from its own preset family.
+- The [reference archive](docs/sample/kernle-ai-reference.zip) was generated from all three presets. It contains 12 synchronized captures at 256 × 192 and 54 verified questions across all 14 categories. Validation reopened PNG, NumPy, Parquet, COCO, and JSONL data and checked pixel alignment, stable IDs, boxes, and split isolation. Each of the three splits contains four frames from its own preset family.
 
 See [dataset contract](docs/visual-task-factory.md) for evidence and format details. Capture treats water as opaque and uses a simulated pinhole camera and geometry-based visibility. Human scoring is available in this phase.
 
@@ -69,3 +69,25 @@ See [Research Lab setup and experiment details](docs/research-lab.md). Cloud cre
 - The 29 Python tests passed in 69.97 seconds. A mission reconstructed the same layout and flood at 50 simulated seconds with speed 4. Capture tests verified 12.5 seconds at speed 4 after a job resumed and for a single frame. The API restored 30 seconds of rain to a measured surface of 4.27 m. Starlette emitted a test-client deprecation warning about httpx. Ruff, web lint, TypeScript and the production build passed.
 - Nine distinct Chrome tests passed across two runs. The eight-test suite completed in 6.3 minutes with local PPO training enabled. A custom world with seed 81237, 12 m water and one elapsed second reached capture, flight, visual evaluation, matched eight-action playback, failure evidence and dataset inspection. Reopening the linked dataset and world restored the saved inputs. The final 46-second run covered the new phone navigation test at 390 × 844 and repeated cooperative research after updating its map legend. All five stages opened and the 3D world rendered at phone width.
 - The design uses bundled Inter Variable where the proprietary Alliance fonts are unavailable. Semantic maps and sensor views retain their data colors. Workflow selections are local to the current tab. The artifact files remain in server storage when links are cleared. These checks used local Chrome, software WebGL and CPU learning. Docker, GPU acceleration and external inference were outside this run.
+
+
+## DESIGN (4) interface update
+
+- Applied the supplied Cal Sans and Inter typography, black actions, neutral text, white canvas, light gray cards, 8 px controls, and 12 px content cards across the homepage and five studios. The homepage shows an actual rendered simulation and opens each of the three presets.
+- Bundled Cal Sans locally and used the existing local Inter font. The design retains Kernle AI branding and uses its own workflow structure.
+- Python verification completed with 29 passing tests in 61.05 seconds and one existing Starlette test-client deprecation warning. Ruff, frontend lint, type checking, and production compilation passed. Desktop and mobile checks measured 1440 px and 390 px document widths on the homepage, Research Lab, Benchmark Arena, Visual Task Factory, and Agent Training.
+
+
+## Intercom design reference and workspace navigation
+
+- Applied the latest supplied reference with a #f5f1ec canvas, white cards, warm #d3cec6 borders, charcoal actions, 8 px controls, and 12–16 px cards. Display type uses weight 500. The bundled Inter family implements the reference’s documented free font substitute for proprietary Saans.
+- Added a tab-local Continue your work panel that opens the next stage from the selected scenario, dataset, recording, checkpoint, evaluation, or benchmark. Preset cards launch their selected world. Header navigation and artifact links support direct movement between stages.
+- Python tests passed with 29 tests in 58.24 seconds. Ruff passed. The existing Starlette test-client deprecation warning was emitted.
+
+- Frontend lint, TypeScript, and production build passed. All nine Chrome workflows passed in 5.6 minutes. The custom scenario test reopened the saved benchmark through Continue your work and then restored its dataset, water level, seed, and simulation time. Desktop and phone screenshots covered all six routes at 1440 px and 390 px with matching document widths. Tests used isolated storage and software WebGL.
+
+## Kernle AI rebrand
+
+- Renamed product-facing titles, documentation, API metadata, downloads, Python distribution metadata, npm workspace package names, and the drone environment to Kernle AI. Preserved the prior Python class name as an import alias.
+- Kept established `TERRAFORGE_*` configuration names, local session storage keys, and persisted SQLite and agent data locations to retain compatibility and saved work. Updated the reference archive filename and its links.
+- Verification: 29 Python tests passed in 73.82 seconds with one existing Starlette/httpx deprecation warning. Ruff, frontend lint, TypeScript, and the Next.js production build passed. `npm ci --dry-run --offline` and `uv lock --check --offline` passed. A Chrome smoke check confirmed the Kernle AI page title and brand link, a 390 px mobile layout without horizontal overflow, and the World Studio route.

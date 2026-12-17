@@ -11,7 +11,7 @@ from PIL import Image
 from .artifacts import jsonl_read, read_json
 from .jobs import now
 
-REFERENCE = Path(__file__).resolve().parents[2] / 'docs/sample/terraforge-reference.zip'
+REFERENCE = Path(__file__).resolve().parents[2] / 'docs/sample/kernle-ai-reference.zip'
 
 
 def install_reference(manager):

@@ -28,7 +28,7 @@ export default function ProductLab({ initial, initialRun }: { initial: string; i
   return <div className="product-app">
     <main className="product-main">
     <StageTitle stage={4} title={sections[panel]} />
-    <nav aria-label="TerraForge lab sections">{Object.entries(sections).map(([key,name]) => <Button key={key} aria-pressed={panel === key}
+    <nav aria-label="Kernle AI lab sections">{Object.entries(sections).map(([key,name]) => <Button key={key} aria-pressed={panel === key}
       onClick={() => {
         setPanel(key as Panel);
         window.history.replaceState(null, '', '/lab?panel=' + key);

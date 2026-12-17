@@ -1,4 +1,4 @@
-# TerraForge — A world engine for Physical AI
+# Kernle AI — A world engine for Physical AI
 
 ## Problem
 
@@ -6,7 +6,7 @@ Visual AI projects need diverse scenes, synchronized observations, and independe
 
 ## Solution
 
-TerraForge generates seeded flood environments, captures aligned RGB, depth, and masks, and writes verified visual reasoning tasks. A shared simulator lets humans and learned agents fly exploration missions and replay their choices. The adaptive pipeline can generate a harder scenario from a measured development-set failure while reserving independent test scenes.
+Kernle AI generates seeded flood environments, captures aligned RGB, depth, and masks, and writes verified visual reasoning tasks. A shared simulator lets humans and learned agents fly exploration missions and replay their choices. The adaptive pipeline can generate a harder scenario from a measured development-set failure while reserving independent test scenes.
 
 ## Innovations
 

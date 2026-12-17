@@ -8,7 +8,7 @@ from uuid import uuid4
 
 from packages.datasets.artifacts import json_write, read_json
 
-from .drone import TerraForgeDroneEnv
+from .drone import KernleDroneEnv
 from .episodes import EpisodeStore, preview, public_transition, transition
 from .training import TrainConfig
 
@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class Flight:
     def __init__(self, config):
-        self.env = TerraForgeDroneEnv(config, execution='interactive')
+        self.env = KernleDroneEnv(config, execution='interactive')
         self.obs, self.info = self.env.reset(seed=config.seed)
         self.key = uuid4().hex
         self.paused = self.recording = False

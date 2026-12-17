@@ -19,7 +19,7 @@ from packages.simulation.schema import Parameters, WorldConfig
 from packages.task_factory.schema import DatasetConfig, Split
 
 from .baselines import Baseline
-from .drone import Action, MissionConfig, TerraForgeDroneEnv
+from .drone import Action, KernleDroneEnv, MissionConfig
 from .episodes import png, preview, public_transition, transition
 from .providers import (
     Budget,
@@ -146,7 +146,7 @@ def mission_experiment(options, store, checkpoint, update, *, baseline='frontier
         require_provider(options.provider, options.external_opt_in)
     if options.mode == 'prompted' and options.provider == 'heuristic':
         raise ValueError('Select the heuristic flight mode to evaluate a rule-based controller.')
-    env = TerraForgeDroneEnv(options.mission)
+    env = KernleDroneEnv(options.mission)
     obs, _ = env.reset(seed=options.mission.seed)
     memory = SpatialMemory()
     archive = []
@@ -264,7 +264,7 @@ def branch_episode(store, key, index, actions, checkpoint):
     rows = store.rows(key)
     if not 0 <= index < len(rows):
         raise ValueError('Select a recorded step before the end of the episode')
-    env = TerraForgeDroneEnv(MissionConfig.model_validate(meta['config']))
+    env = KernleDroneEnv(MissionConfig.model_validate(meta['config']))
     env.reset(seed=meta['world_seed'])
     for action in [*meta.get('action_prefix', []), *[row['action'] for row in rows[:index]]]:
         env.step(action)
@@ -310,7 +310,7 @@ def branch_episode(store, key, index, actions, checkpoint):
 
 
 def cooperation(options, update):
-    envs = [TerraForgeDroneEnv(options.mission) for _ in range(options.drones)]
+    envs = [KernleDroneEnv(options.mission) for _ in range(options.drones)]
     try:
         for i, env in enumerate(envs):
             env.reset(seed=options.mission.seed)

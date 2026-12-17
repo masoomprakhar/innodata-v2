@@ -1,5 +1,6 @@
 'use client';
 
+import { ChartNoAxesCombined } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { StageTitle } from './workspace-shell';
@@ -285,7 +286,7 @@ export default function ResearchLab({ initialDataset, initialQuestion, initialRu
             {run && <p className="research-status" role="status">{modes[run.kind]} · {run.status}{run.total ? ` · ${run.progress ?? 0} / ${run.total}` : ''}{run.epoch ? ` · Epoch ${run.epoch} · loss ${fmt(run.train_loss)}` : ''}</p>}
             {run?.error && <p className="research-error" role="alert">{run.error}</p>}
             {run?.result && <Output key={run.id} result={run.result} />}
-            {!run && <p>Select an experiment to view its measured results.</p>}</>}
+            {!run && <div className="playback-empty"><ChartNoAxesCombined size={40} /><h3>Ready for an experiment</h3><p>Choose the settings and run an experiment to see the measured results here.</p></div>}</>}
         </section></div>
     </main></div>;
 }

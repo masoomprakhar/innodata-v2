@@ -5,7 +5,7 @@ from zipfile import ZipFile
 import pytest
 
 from apps.api.research import Evaluation, Team
-from packages.agents.drone import Action, MissionConfig, TerraForgeDroneEnv
+from packages.agents.drone import Action, KernleDroneEnv, MissionConfig
 from packages.agents.episodes import EpisodeStore
 from packages.agents.providers import (
     Budget,
@@ -69,7 +69,7 @@ def test_openai_adapter_sends_images_and_enforces_structured_response(monkeypatc
 
 
 def test_evaluation_and_curriculum_holdout_isolation(tmp_path):
-    archive = Path(__file__).resolve().parents[1] / 'docs/sample/terraforge-reference.zip'
+    archive = Path(__file__).resolve().parents[1] / 'docs/sample/kernle-ai-reference.zip'
     with ZipFile(archive) as zf:
         for item in zf.namelist():
             if item.startswith('images/') or item in ('questions.jsonl', 'ground_truth.jsonl'):
@@ -108,7 +108,7 @@ def test_evaluation_and_curriculum_holdout_isolation(tmp_path):
 
 def test_snapshot_restores_sensor_noise_and_branch_reproduces_record(tmp_path):
     config = MissionConfig(seed=45, max_steps=8)
-    env = TerraForgeDroneEnv(config)
+    env = KernleDroneEnv(config)
     obs, _ = env.reset(seed=config.seed)
     assert projected_cells(obs, env.pose())
     state = env.snapshot()

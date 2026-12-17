@@ -66,7 +66,7 @@ def smoke(origin, output, reuse=False):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Run offline Step 4 research checks against TerraForge')
+    parser = argparse.ArgumentParser(description='Run offline Step 4 research checks against Kernle AI')
     parser.add_argument('--api', default='http://127.0.0.1:8000')
     parser.add_argument('--output', type=Path, default=Path('.cache/research-smoke.json'))
     parser.add_argument('--reuse', action='store_true', help='Reuse matching completed runs in the current local workspace')

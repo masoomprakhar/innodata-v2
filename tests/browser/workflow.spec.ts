@@ -37,6 +37,10 @@ test('a custom world reaches capture, flight, research and benchmark playback', 
   await page.getByRole('button', { name: 'Run benchmark' }).click();
   await expect(page.getByRole('button', { name: 'Play comparison' })).toBeVisible({ timeout: 60000 });
   await expect(page.getByText(/Seed 81237 · 8 actions/)).toBeVisible();
+  await page.getByRole('link', { name: 'Kernle AI home', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Continue your work' })).toContainText('81237');
+  await page.getByRole('link', { name: 'Review benchmark', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Play comparison' })).toBeVisible();
   await page.getByRole('button', { name: 'Failure Analysis', exact: true }).click();
   await expect(page.getByRole('img', { name: 'Original observation' })).toBeVisible();
   await page.getByRole('button', { name: 'Dataset Explorer', exact: true }).click();

@@ -51,7 +51,7 @@ def create_app(database_url: str | None = None, dataset_path=None, agent_path=No
             await asyncio.to_thread(agents.close)
             store.engine.dispose()
 
-    app = FastAPI(title='TerraForge', version='0.1.0', lifespan=lifespan)
+    app = FastAPI(title='Kernle AI', version='0.1.0', lifespan=lifespan)
     app.include_router(task_factory_router(datasets))
     app.include_router(agent_router(agents))
     app.include_router(research_router(research))

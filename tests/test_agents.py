@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from gymnasium.utils.env_checker import check_env
 
 from apps.api.main import create_app
-from packages.agents.drone import Action, MissionConfig, TerraForgeDroneEnv
+from packages.agents.drone import Action, KernleDroneEnv, MissionConfig
 from packages.agents.episodes import EpisodeStore, unpack_obs
 from packages.agents.train import rollout
 from packages.agents.training import holdout_seeds
@@ -22,7 +22,7 @@ def test_drone_uses_the_selected_world_snapshot():
     snapshot = simulator.snapshot()
     config = MissionConfig(preset=snapshot.config.preset, seed=snapshot.config.seed, water_level=params.water_level,
                            scenario_parameters=params, scenario_elapsed=snapshot.elapsed)
-    env = TerraForgeDroneEnv(config)
+    env = KernleDroneEnv(config)
     try:
         observation, _ = env.reset(seed=config.seed)
         assert env.world.elapsed == 50
@@ -36,9 +36,9 @@ def test_drone_uses_the_selected_world_snapshot():
 
 def test_gym_observations_deterministic_and_modes_share_dynamics():
     config = MissionConfig(max_steps=8, noise=.15)
-    env = TerraForgeDroneEnv(config, render_mode='rgb_array')
+    env = KernleDroneEnv(config, render_mode='rgb_array')
     check_env(env, skip_render_check=True)
-    interactive = TerraForgeDroneEnv(config, execution='interactive')
+    interactive = KernleDroneEnv(config, execution='interactive')
     expected, _ = env.reset(seed=42)
     actual, _ = interactive.reset(seed=42)
     assert set(expected) == {'rgb', 'depth', 'sensors'}
@@ -58,7 +58,7 @@ def test_gym_observations_deterministic_and_modes_share_dynamics():
 
 
 def test_swept_collision_and_repeated_observation_penalties():
-    env = TerraForgeDroneEnv(MissionConfig(noise=0))
+    env = KernleDroneEnv(MissionConfig(noise=0))
     env.reset(seed=240517)
     _, _, _, _, repeated = env.step(Action.OBSERVE)
     assert repeated['reward_breakdown']['coverage'] == 0

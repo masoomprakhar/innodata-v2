@@ -34,7 +34,7 @@ class JobManager:
 
     def start(self):
         self.path.mkdir(parents=True, exist_ok=True)
-        self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix='terraforge-capture')
+        self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix='kernle-ai-capture')
         for path in self.path.glob('*/job.json'):
             job = read_json(path)
             if job['status'] in ACTIVE:

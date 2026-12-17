@@ -113,7 +113,7 @@ export default function GuidedDemo({ refresh }: { refresh: () => void }) {
   const riversidePair = frames.filter((item) => item.environment === (dataset?.config.presets.includes('village') && frames.find((frame) => frame.environment === 'env-003') ? 'env-003' : frames[0]?.environment)).slice(0, 2);
   return <div className="product-split"><section className="product-card"><h2>Guided demo · about 5 minutes</h2>
     <ol className="product-steps">{stops.map((text, i) => <li key={text}><button type="button" disabled={i ? !ready[i - 1] : false}
-      onClick={() => { setStage(i); setError(''); }} aria-current={i === stage ? 'step' : undefined}><span>/0.{i + 1}</span>{text}</button></li>)}</ol>
+      onClick={() => { setStage(i); setError(''); }} aria-current={i === stage ? 'step' : undefined}><span>0{i + 1}</span>{text}</button></li>)}</ol>
   </section><section className="product-card"><h2>{stops[stage]}</h2>
     {error && <p role="alert" className="product-error">{error}</p>}{progress && <p role="status">{progress}</p>}
     {stage === 0 && <><p>Generate a seeded riverside village and raise the water from 0 to 7.5 m. Use fresh sensor captures or the bundled recorded dataset.</p>

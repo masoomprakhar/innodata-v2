@@ -65,7 +65,7 @@ def verify(path):
 
 def sample(api, path):
     base = api.rstrip('/') + '/api/visual/jobs'
-    config = dict(name='TerraForge reference sample', environments=3, observations=4, questions=54,
+    config = dict(name='Kernle AI reference sample', environments=3, observations=4, questions=54,
                   presets=['village', 'urban', 'floodplain'], resolution=256,
                   seed=240517, splits=dict(train=34, validation=33, test=33))
     request = Request(base, data=json.dumps(config).encode(), headers={'Content-Type': 'application/json'})
@@ -89,7 +89,7 @@ def sample(api, path):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--api', default='http://127.0.0.1:8000')
-    parser.add_argument('--output', type=Path, default=Path('docs/sample/terraforge-reference.zip'))
+    parser.add_argument('--output', type=Path, default=Path('docs/sample/kernle-ai-reference.zip'))
     parser.add_argument('--verify-only', action='store_true')
     options = parser.parse_args()
     if not options.verify_only:

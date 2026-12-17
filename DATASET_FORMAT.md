@@ -4,4 +4,4 @@ The Visual Task Factory writes versioned archives containing RGB and masks in PN
 
 Flight demonstrations use paired observations in Parquet with JSON trajectory and episode metadata. The export includes action order, reward diagnostics, and camera transforms. [Episode schema](docs/agent-training.md#fly-and-record)
 
-[Bundled reference archive](docs/sample/terraforge-reference.zip)
+[Bundled reference archive](docs/sample/kernle-ai-reference.zip)

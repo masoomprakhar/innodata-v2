@@ -1,5 +1,6 @@
 'use client';
 
+import { ChartColumn } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -137,7 +138,7 @@ export default function ProductArena({ refresh, initialRun }: { refresh: () => v
     <label>Benchmark history<select value={run?.id ?? ''} onChange={(event) => { if (event.target.value) void api<ResearchResult<Benchmark>>(`/research/runs/${event.target.value}`).then(setRun).catch((reason) => setError(String(reason))); }}>
       <option value="">Select a run</option>{runs.map((item) => <option value={item.id} key={item.id}>{item.result?.name ?? item.id.slice(0, 10)} · {item.status}</option>)}</select></label>
     {error && <p role="alert" className="product-error">{error}</p>}
-    {!run && <div className="playback-empty"><h3>Compare recorded flights</h3><p>Run two to four controllers on one scenario or select a previous comparison.</p></div>}
+    {!run && <div className="playback-empty"><ChartColumn size={40} /><h3>Compare recorded flights</h3><p>Run two to four controllers on one scenario or select a previous comparison.</p></div>}
     {run && <p role="status">{run.status}{run.total ? ` · ${run.progress ?? 0} / ${run.total} controllers` : ''}</p>}
     {run?.status === 'running' && <Button onClick={() => void api(`/research/runs/${run.id}/cancel`, 'POST').catch((reason) => setError(String(reason)))}>Stop benchmark</Button>}
     {run?.result && <><ArenaPlayback key={run.id} result={run.result} /><div className="product-buttons">

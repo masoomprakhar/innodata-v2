@@ -1,4 +1,4 @@
-# TerraForge development guide
+# Kernle AI development guide
 
 - Read `ARCHITECTURE.md` and `PROGRESS.md` before changing simulation behavior or starting a later phase.
 - Run commands from the monorepo root. Use `uv sync --locked` and `npm ci` to reproduce the dependency environment.

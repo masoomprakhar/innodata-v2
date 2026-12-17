@@ -21,7 +21,7 @@ def wait(studio, identifier):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Run local TerraForge drone experiments')
+    parser = argparse.ArgumentParser(description='Run local Kernle AI drone experiments')
     parser.add_argument('mode', choices=['bc', 'ppo', 'baselines', 'smoke'])
     parser.add_argument('--data-dir', type=Path)
     parser.add_argument('--report', type=Path)

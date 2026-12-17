@@ -1,6 +1,6 @@
 # Installation
 
-TerraForge needs Node.js 22 or newer, npm, Python 3.12–3.14, uv, and Chromium. The web app uses WebGL 2. Local capture uses software rendering by default. Install dependencies once, then run the workspace offline using the bundled dataset and baseline controllers.
+Kernle AI needs Node.js 22 or newer, npm, Python 3.12–3.14, uv, and Chromium. The web app uses WebGL 2. Local capture uses software rendering by default. Install dependencies once, then run the workspace offline using the bundled dataset and baseline controllers.
 
 ## Windows
 
@@ -14,7 +14,7 @@ npm.cmd run build
 uv run --no-sync python -m scripts.start_local
 ```
 
-Set `$env:TERRAFORGE_BROWSER_CHANNEL = 'chrome'` in the startup terminal to use installed Chrome for capture. Open the [TerraForge workspace](http://127.0.0.1:3000) or go directly to [World Studio](http://127.0.0.1:3000/world).
+Set `$env:TERRAFORGE_BROWSER_CHANNEL = 'chrome'` in the startup terminal to use installed Chrome for capture. Open the [Kernle AI workspace](http://127.0.0.1:3000) or go directly to [World Studio](http://127.0.0.1:3000/world).
 
 ## Linux and Arch Linux
 
@@ -40,7 +40,7 @@ Install Docker Engine with Compose v2. From the repository root, copy `.env.exam
 docker compose up --build --wait
 ```
 
-The web and API publish on `127.0.0.1:3000` and `127.0.0.1:8000`. `terraforge-data` stores SQLite, datasets, episodes, and run history across restarts. The API container installs the pinned Chromium browser for capture. Stop with `docker compose down`.
+The web and API publish on `127.0.0.1:3000` and `127.0.0.1:8000`. `kernle-ai-data` stores SQLite, datasets, episodes, and run history across restarts. The API container installs the pinned Chromium browser for capture. Stop with `docker compose down`.
 
 For NVIDIA-capable Linux hosts with NVIDIA Container Toolkit and compatible drivers, add the GPU overlay and select CUDA in Agent Training. The world model in Research Lab currently trains on CPU. [Compose GPU reservations](https://docs.docker.com/compose/how-tos/gpu-support/)
 
@@ -50,6 +50,6 @@ docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build --wait
 
 ## Configuration and persistence
 
-The default native data paths are `terraforge.sqlite3`, `terraforge-datasets/`, and `terraforge-agents/`. Set `TERRAFORGE_DATABASE_URL`, `TERRAFORGE_DATASETS_DIR`, and `TERRAFORGE_AGENTS_DIR` before startup to use a separate workspace. The database initializes its SQLite tables at startup. Keep one API worker per directory. The app exposes local API documentation at [OpenAPI UI](http://127.0.0.1:8000/docs).
+The default native data paths are `kernle-ai.sqlite3`, `kernle-ai-datasets/`, and `kernle-ai-agents/`. Set `TERRAFORGE_DATABASE_URL`, `TERRAFORGE_DATASETS_DIR`, and `TERRAFORGE_AGENTS_DIR` before startup to use a separate workspace. The database initializes its SQLite tables at startup. Keep one API worker per directory. The app exposes local API documentation at [OpenAPI UI](http://127.0.0.1:8000/docs).
 
 External inference is disabled by default. Provider secrets belong in the API process environment. The [Research Lab guide](docs/research-lab.md) describes the optional setup. The native launcher inherits environment variables from the invoking shell. Compose reads its `.env` for variable substitution.

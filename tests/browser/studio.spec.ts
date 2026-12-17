@@ -61,7 +61,7 @@ test('World Studio controls, comparison, presets, playback and scenario persiste
 
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export', exact: true }).click();
-  expect((await download).suggestedFilename()).toBe('terraforge-village-240517.json');
+  expect((await download).suggestedFilename()).toBe('kernle-ai-village-240517.json');
   await page.getByRole('button', { name: 'Reset simulation' }).click();
   await expect(page.getByTestId('elapsed')).toHaveText('00:00:00');
   await expect(page.getByTestId('flooded-land')).toHaveText(initial);

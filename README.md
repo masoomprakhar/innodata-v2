@@ -1,8 +1,8 @@
-# TerraForge
+# Kernle AI
 
-TerraForge is a local research workspace for procedural disaster environments and Physical AI. Create a reproducible flood, capture sensor data, train agents, evaluate visual answers, and compare flights on the same terrain.
+Kernle AI is a local research workspace for procedural disaster environments and Physical AI. Create a reproducible flood, capture sensor data, train agents, evaluate visual answers, and compare flights on the same terrain.
 
-![TerraForge workflow](docs/screenshots/workflow.png)
+![Kernle AI workflow](docs/screenshots/workflow.png)
 
 ## Follow a scenario through all five stages
 
@@ -32,7 +32,7 @@ Start the web app in a second terminal.
 npm run dev
 ```
 
-Open the [TerraForge workspace](http://127.0.0.1:3000) or go directly to [World Studio](http://127.0.0.1:3000/world). The [API reference](http://127.0.0.1:8000/docs) lists the versioned models and route payloads. The demo runs locally with procedural geometry and a bundled font. A WebGL 2-capable browser displays the scene. Software rendering works for browser tests.
+Open the [Kernle AI workspace](http://127.0.0.1:3000) or go directly to [World Studio](http://127.0.0.1:3000/world). The [API reference](http://127.0.0.1:8000/docs) lists the versioned models and route payloads. The demo runs locally with procedural geometry and a bundled font. A WebGL 2-capable browser displays the scene. Software rendering works for browser tests.
 
 [World Studio screenshot](docs/screenshots/world-studio.png) · [Flood comparison screenshot](docs/screenshots/flood-comparison.png)
 
@@ -64,7 +64,7 @@ Open [Visual Task Factory](http://127.0.0.1:3000/visual-task-factory). Select yo
 
 Use `uv run python -m scripts.sample_dataset` with both services running to regenerate the reference sample, or `uv run python -m scripts.sample_dataset --verify-only` to validate the bundled archive. See [dataset format](docs/visual-task-factory.md) for the file contract and evidence rules.
 
-[Reference dataset ZIP](docs/sample/terraforge-reference.zip) · [Visual Task Factory screenshot](docs/screenshots/visual-task-factory.png)
+[Reference dataset ZIP](docs/sample/kernle-ai-reference.zip) · [Visual Task Factory screenshot](docs/screenshots/visual-task-factory.png)
 
 ## Agent Training
 
@@ -92,3 +92,5 @@ Open [Benchmark Arena](http://127.0.0.1:3000/lab) for synchronized controller co
 - [Training](TRAINING.md) · [Evaluation](EVALUATION.md) · [Measured results](EXPERIMENT_RESULTS.md)
 - [Demo guide](DEMO_GUIDE.md) · [Submission](HACKATHON_SUBMISSION.md) · [Pitch outline](PITCH_DECK_OUTLINE.md)
 - [Limitations](LIMITATIONS.md) · [Roadmap](ROADMAP.md)
+
+Existing TERRAFORGE_* configuration variables and local data stores remain supported, preserving settings and saved work from earlier releases.

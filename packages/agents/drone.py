@@ -57,7 +57,7 @@ class MissionConfig(Schema):
     rewards: Rewards = Field(default_factory=Rewards)
 
 
-class TerraForgeDroneEnv(gym.Env):
+class KernleDroneEnv(gym.Env):
     metadata = {'render_modes': ['rgb_array'], 'render_fps': 1}
 
     def __init__(self, config=None, render_mode=None, execution='headless', world_seeds=None):
@@ -227,3 +227,7 @@ class TerraForgeDroneEnv(gym.Env):
     def close(self):
         self.frame = None
         self.history.clear()
+
+
+# Keep imports from earlier TerraForge releases working for existing notebooks.
+TerraForgeDroneEnv = KernleDroneEnv

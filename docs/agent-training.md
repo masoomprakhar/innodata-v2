@@ -25,7 +25,7 @@ Train from the web dashboard or by CLI. Use a distinct data directory for concur
 
 To use a GPU, install a PyTorch build appropriate to the local hardware and select CUDA or Auto. The default smoke run is CPU. [PyTorch installation](https://pytorch.org/get-started/locally/)
 
-The optional LeRobot adapter writes local files through the installed LeRobotDataset v3 package. Run `python -m scripts.export_lerobot --episode <episode-id> --output <new-directory>` from an environment with LeRobot v3 support and TerraForge dependencies. The built-in ZIP is the format covered by the local replay and export tests. [LeRobotDataset v3](https://huggingface.co/docs/lerobot/lerobot-dataset-v3)
+The optional LeRobot adapter writes local files through the installed LeRobotDataset v3 package. Run `python -m scripts.export_lerobot --episode <episode-id> --output <new-directory>` from an environment with LeRobot v3 support and Kernle AI dependencies. The built-in ZIP is the format covered by the local replay and export tests. [LeRobotDataset v3](https://huggingface.co/docs/lerobot/lerobot-dataset-v3)
 
 ## CPU smoke measurements
 

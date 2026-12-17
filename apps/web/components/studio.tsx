@@ -30,7 +30,7 @@ function Slider({ label, value, min, max, step, format, onChange, icon }: {
 }) {
   return <label className="slider-label"><span>{icon}{label}<output>{format(value)}</output></span>
     <input aria-label={label} type="range" min={min} max={max} step={step} value={value}
-      style={{ background: `linear-gradient(to right, var(--ink) ${(value - min) / (max - min) * 100}%, var(--line) 0%)` }}
+      style={{ background: `linear-gradient(to right, var(--accent) ${(value - min) / (max - min) * 100}%, var(--line) 0%)` }}
       onChange={(event) => onChange(event.target.valueAsNumber)} />
   </label>;
 }
@@ -44,7 +44,7 @@ const sessionKey = 'terraforge-active-world';
 
 function labelError(error: unknown) { return error instanceof Error ? error.message : 'The simulation request failed.'; }
 
-export default function Studio({ restoreSnapshot }: { restoreSnapshot: boolean }) {
+export default function Studio({ restoreSnapshot, initialPreset }: { restoreSnapshot: boolean; initialPreset?: Preset }) {
   const router = useRouter();
   const { world, playing, mode, altitude, comparison, labels, resetView, set } = useStudio();
   const [active, setActive] = useState('World Studio');
@@ -86,12 +86,17 @@ export default function Studio({ restoreSnapshot }: { restoreSnapshot: boolean }
       const create = () => snapshot
         ? api<World>(`/worlds?elapsed=${snapshot.elapsed}`, 'POST', snapshot.config)
         : api<World>('/worlds', 'POST', defaultConfig);
-      firstRequest.current = saved && !(restoreSnapshot && snapshot)
+      firstRequest.current = initialPreset
+        ? api<World>('/worlds', 'POST', { ...defaultConfig, preset: initialPreset })
+        : saved && !(restoreSnapshot && snapshot)
         ? api<World>(`/worlds/${saved}`).catch(create) : create();
     }
-    void firstRequest.current.then((result) => { if (live) adopt(result, true); }).catch((reason) => { if (live) setError(labelError(reason)); });
+    void firstRequest.current.then((result) => { if (live) {
+      adopt(result, true);
+      if (initialPreset) window.history.replaceState(null, '', '/world');
+    } }).catch((reason) => { if (live) setError(labelError(reason)); });
     return () => { live = false; };
-  }, [adopt, connectionAttempt, restoreSnapshot]);
+  }, [adopt, connectionAttempt, restoreSnapshot, initialPreset]);
 
   useEffect(() => {
     if (!world?.id) return;
@@ -220,7 +225,7 @@ export default function Studio({ restoreSnapshot }: { restoreSnapshot: boolean }
       if (!current) return;
       const url = URL.createObjectURL(new Blob([JSON.stringify(current, null, 2)], { type: 'application/json' }));
       const link = document.createElement('a');
-      link.href = url; link.download = `terraforge-${current.config.preset}-${current.config.seed}.json`;
+      link.href = url; link.download = `kernle-ai-${current.config.preset}-${current.config.seed}.json`;
       link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
       setNotice('World snapshot exported');
     });
@@ -372,7 +377,7 @@ export default function Studio({ restoreSnapshot }: { restoreSnapshot: boolean }
 
       <Telemetry world={world} />
     </div>
-    <footer className="statusbar"><span><i data-live={socketStatus} /> {socketStatus ? 'Live connection' : 'HTTP mode'}</span><span><Wind size={12} /> {ratio(params.rain)} rain</span><span><Sun size={12} /> {clockHour(params.hour)} local</span><span><Activity size={12} /> {busy ? 'Updating state' : 'TerraForge · Step 1'}</span></footer>
+    <footer className="statusbar"><span><i data-live={socketStatus} /> {socketStatus ? 'Live connection' : 'HTTP mode'}</span><span><Wind size={12} /> {ratio(params.rain)} rain</span><span><Sun size={12} /> {clockHour(params.hour)} local</span><span><Activity size={12} /> {busy ? 'Updating state' : 'Kernle AI · Step 1'}</span></footer>
     {(error || notice) && <div className={`toast ${error ? 'toast-error' : ''}`} role={error ? 'alert' : 'status'}>{error ? <AlertTriangle size={17} /> : <Activity size={17} />}<span>{error || notice}</span><Button variant="icon" aria-label="Dismiss message" onClick={() => { setError(''); setNotice(''); }}><X size={15} /></Button></div>}
     {modal && <div className="modal-backdrop" onClick={() => setModal(null)}><section className="modal" role="dialog" aria-modal="true" aria-label={modal === 'save' ? 'Save scenario' : 'Saved scenarios'} onClick={(event) => event.stopPropagation()}
       onKeyDown={(event) => { if (event.key === 'Escape') setModal(null); }}>

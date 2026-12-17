@@ -1,13 +1,13 @@
 {
-  "name": "terraforge",
+  "name": "kernle-ai",
   "private": true,
   "workspaces": ["apps/web"],
   "scripts": {
-    "dev": "npm run dev -w @terraforge/web",
-    "build": "npm run build -w @terraforge/web",
-    "start": "npm run start -w @terraforge/web",
-    "lint": "npm run lint -w @terraforge/web",
-    "typecheck": "npm run typecheck -w @terraforge/web",
+    "dev": "npm run dev -w @kernle-ai/web",
+    "build": "npm run build -w @kernle-ai/web",
+    "start": "npm run start -w @kernle-ai/web",
+    "lint": "npm run lint -w @kernle-ai/web",
+    "typecheck": "npm run typecheck -w @kernle-ai/web",
     "test:browser": "playwright test"
   },
   "dependencies": { "playwright": "^1.58.0" },
