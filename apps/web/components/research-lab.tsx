@@ -150,7 +150,7 @@ export default function ResearchLab({ initialDataset, initialQuestion }: { initi
       const completed = jobs.filter((job) => job.status === 'completed');
       setSetup(settings); setDatasets(completed); setDataset((old) => completed.some((item) => item.id === old) ? old : completed[0]?.id ?? '');
       setEpisodes(records); setEpisode(records[0]?.id ?? ''); setTraining(policies.filter((item) => item.checkpoint));
-      setPolicy(policies.find((item) => item.checkpoint)?.id ?? ''); setHistory(runs); setCurriculum(pools);
+      setPolicy(policies.find((item) => item.checkpoint)?.id ?? ''); setHistory(runs.filter((item) => item.kind in modes)); setCurriculum(pools);
     }).catch((reason) => { if (live) setError(explain(reason)); });
     return () => { live = false; };
   }, []);

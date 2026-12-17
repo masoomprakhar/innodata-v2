@@ -23,7 +23,7 @@ def plan_environments(config):
     seeds = set()
     planned = []
     for index, preset in enumerate(families):
-        seed = config.seed if config.curriculum_pool else rng.getrandbits(32)
+        seed = config.fixed_world_seed if config.fixed_world_seed is not None else config.seed if config.curriculum_pool else rng.getrandbits(32)
         while seed in seeds:
             seed = rng.getrandbits(32)
         seeds.add(seed)

@@ -1,0 +1,104 @@
+{
+  "id": "5f6f956059454917932ed86ecdf8181b",
+  "created_at": "2026-12-17T05:25:06.019481+00:00",
+  "name": "Guided demo · Riverside comparison",
+  "mission": {
+    "preset": "village",
+    "seed": 240517,
+    "water_level": 7.5,
+    "max_steps": 16,
+    "required_cells": 16,
+    "required_assessments": 1,
+    "speed": 12.0,
+    "acceleration": 9.0,
+    "climb_speed": 6.0,
+    "max_altitude": 100.0,
+    "fov": 65.0,
+    "noise": 0.12,
+    "rewards": {
+      "coverage": 0.22,
+      "information": 0.1,
+      "assessment": 3.0,
+      "completion": 8.0,
+      "energy": 0.12,
+      "repeat": 0.15,
+      "collision": 2.0,
+      "incorrect": 1.0
+    }
+  },
+  "identical_initial_observations": true,
+  "agents": [
+    {
+      "agent": "random",
+      "label": "Random",
+      "episode": "f262b9945b7f4e1eb6d407116edc9660",
+      "metrics": {
+        "steps": 16,
+        "elapsed": 16.0,
+        "coverage": 0.16875,
+        "observed_regions": 54,
+        "assessments": 0,
+        "collisions": 0,
+        "energy": 0.10370322501510243,
+        "total_reward": 0.8755612998187718,
+        "outcome": "incomplete",
+        "reward_breakdown": {
+          "coverage": 0.0,
+          "information": 0.0,
+          "assessment": 0.0,
+          "completion": -2.0,
+          "energy": -0.042,
+          "repeated": 0.0,
+          "collision": 0.0,
+          "incorrect": 0.0
+        },
+        "success": false
+      },
+      "elapsed_ms": 1709,
+      "visual": {
+        "question": "Is any water visible in the final camera image? Reply yes or no.",
+        "prediction": "yes",
+        "expected": "yes",
+        "confidence": 0.6,
+        "method": "RGB heuristic probe",
+        "correct": true
+      }
+    },
+    {
+      "agent": "sweep",
+      "label": "Fixed sweep",
+      "episode": "7b22cb093c624e9e99c2b6191b0598d2",
+      "metrics": {
+        "steps": 16,
+        "elapsed": 16.0,
+        "coverage": 0.328125,
+        "observed_regions": 105,
+        "assessments": 1,
+        "collisions": 0,
+        "energy": 0.11165000000000014,
+        "total_reward": 28.350200000000005,
+        "outcome": "success",
+        "reward_breakdown": {
+          "coverage": 0.0,
+          "information": 0.0,
+          "assessment": 0.0,
+          "completion": 8,
+          "energy": -0.058199999999999995,
+          "repeated": 0.0,
+          "collision": 0.0,
+          "incorrect": 0.0
+        },
+        "success": true
+      },
+      "elapsed_ms": 1291,
+      "visual": {
+        "question": "Is any water visible in the final camera image? Reply yes or no.",
+        "prediction": "yes",
+        "expected": "yes",
+        "confidence": 0.6,
+        "method": "RGB heuristic probe",
+        "correct": true
+      }
+    }
+  ]
+}

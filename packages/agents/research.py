@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from io import BytesIO
 from random import Random
-from threading import RLock
+from threading import Event, RLock
 from time import monotonic
 from uuid import uuid4
 
@@ -13,6 +13,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from packages.datasets.artifacts import json_write, jsonl_read, read_json
+from packages.datasets.renderer import Cancelled
 from packages.evaluation.scoring import score, summarize
 from packages.simulation.schema import Parameters, WorldConfig
 from packages.task_factory.schema import DatasetConfig, Split
@@ -83,12 +84,13 @@ def evaluate_dataset(root, options, update):
             row_result = dict(prediction=result.answer, confidence=result.confidence, failure=failure, **record)
         except InferenceError as error:
             row_result = score(None, truths[row['id']]) | dict(prediction=None, confidence=None, failure='provider_error', error=str(error))
-        outcomes.append(dict(id=row['id'], question=row['question'], split=row['split'], category=row['category'],
+        outcomes.append(dict(id=row['id'], question=row['question'], split=row['split'], category=row['category'], difficulty=row['difficulty'],
+                             frame_ids=row['frame_ids'], expected=truths[row['id']]['answer'],
                              latency_ms=report.get('latency_ms', round((monotonic() - started) * 1000, 1)),
                              tokens=report.get('tokens'), estimated_cost_usd=report.get('estimated_cost_usd'), **row_result))
         update(progress=len(outcomes), total=len(requested))
     costs = [row['estimated_cost_usd'] for row in outcomes if row['estimated_cost_usd'] is not None]
-    return dict(provider=options.provider, kind='heuristic' if options.provider == 'heuristic' else 'model', items=outcomes,
+    return dict(dataset=options.dataset.hex, provider=options.provider, kind='heuristic' if options.provider == 'heuristic' else 'model', items=outcomes,
                 summary=summarize(outcomes), requests=budget.spent, estimated_cost_usd=sum(costs) if costs else None)
 
 
@@ -139,7 +141,7 @@ class SpatialMemory:
         return dict(cells=list(self.cells.values()), sites=list(self.sites.values()), visited=self.poses)
 
 
-def mission_experiment(options, store, checkpoint, update):
+def mission_experiment(options, store, checkpoint, update, *, baseline='frontier', actions=None, source='research'):
     if options.mode == 'prompted':
         require_provider(options.provider, options.external_opt_in)
     if options.mode == 'prompted' and options.provider == 'heuristic':
@@ -151,7 +153,8 @@ def mission_experiment(options, store, checkpoint, update):
     trace = []
     rows = []
     budget = Budget(options.max_requests, options.max_tokens)
-    controller = Baseline('frontier', options.mission.seed, options.mission.max_steps)
+    controller = Baseline(baseline, options.mission.seed, options.mission.max_steps)
+    initial = dict(pose=env.pose(), observation=preview(obs)) if source == 'benchmark' else None
     if options.mode in ('planner', 'vla'):
         from .research_models import load_models, rank_actions, target_latent
 
@@ -161,6 +164,7 @@ def mission_experiment(options, store, checkpoint, update):
 
         from .models import BehaviourPolicy
 
+        torch.set_num_threads(2)
         directory = store.root / 'runs' / options.policy.hex if options.policy else None
         if directory and (directory / 'policy.pt').is_file():
             bc = BehaviourPolicy().eval()
@@ -209,9 +213,11 @@ def mission_experiment(options, store, checkpoint, update):
                 note['intervention'] = str(error)
                 if budget.spent >= budget.requests:
                     raise InferenceError('Mission stopped after exhausting its model-request budget') from None
+        elif actions is not None:
+            action = Action(actions[index])
         else:
             action = controller(obs)
-        if index == options.mission.max_steps - 1 and action != Action.FINISH_MISSION:
+        if source != 'benchmark' and index == options.mission.max_steps - 1 and action != Action.FINISH_MISSION:
             action = Action.FINISH_MISSION
             if candidates:
                 candidates = []
@@ -230,9 +236,27 @@ def mission_experiment(options, store, checkpoint, update):
         update(progress=index + 1, total=options.mission.max_steps)
         if terminal or truncated:
             break
-    episode = store.save(env, rows, 'research', options.mode)
+    visual = None
+    if source == 'benchmark':
+        question = 'Is any water visible in the final camera image? Reply yes or no.'
+        expected = 'yes' if env.frame.visible_water else 'no'
+        if options.mode == 'prompted' and budget.spent < budget.requests:
+            try:
+                reply, _ = invoke(options.provider, question, [png(obs['rgb'])], Prediction, budget, options.external_opt_in)
+            except InferenceError:
+                reply = None
+            label = 'vision-language model'
+        elif options.mode == 'heuristic' and actions is None:
+            reply = heuristic_answer({'template': 'water_present', 'category': 'classification'}, [png(obs['rgb'])])
+            label = 'RGB heuristic probe'
+        else:
+            reply, label = None, None
+        if reply is not None:
+            visual = dict(question=question, prediction=reply.answer, expected=expected, confidence=reply.confidence, method=label,
+                          correct=score(reply.answer, {'answer': expected, 'format': 'text'})['correct'])
+    episode = store.save(env, rows, source, options.mode)
     env.close()
-    return dict(mode=options.mode, metrics=info, memory=memory.public(), trace=trace, episode=episode['id'])
+    return dict(mode=options.mode, metrics=info, memory=memory.public(), trace=trace, episode=episode['id'], initial=initial, visual=visual)
 
 
 def branch_episode(store, key, index, actions, checkpoint):
@@ -339,9 +363,21 @@ class ResearchStudio:
             if run['status'] == 'running':
                 json_write(path, run | dict(status='failed', error='Interrupted by API restart'))
         self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix='research')
+        self.events = {}
 
     def close(self):
+        with self.lock:
+            for token in self.events.values():
+                token.set()
         self.pool.shutdown(wait=True, cancel_futures=True)
+
+    def cancel(self, key):
+        with self.lock:
+            self.get(key)
+            if key not in self.events:
+                raise ValueError('Only an active research run can be stopped')
+            self.events[key].set()
+            return self.get(key)
 
     def get(self, key):
         with self.lock:
@@ -359,6 +395,7 @@ class ResearchStudio:
             path = self.root / f'run-{key}.json'
             run = dict(id=key, kind=kind, status='running', created_at=datetime.now(timezone.utc).isoformat(), progress=0)
             json_write(path, run)
+            token = self.events[key] = Event()
 
             def update(**changes):
                 with self.lock:
@@ -367,21 +404,31 @@ class ResearchStudio:
                     run.update(changes)
 
             def execute():
+                def progress(**changes):
+                    if token.is_set():
+                        raise Cancelled
+                    update(**changes)
+
                 try:
-                    result = process(update)
-                    update(status='completed', result=result)
+                    result = process(progress)
+                    progress(status='completed', result=result)
+                except Cancelled:
+                    update(status='cancelled')
                 except (ValueError, InferenceError, ImportError) as error:
                     update(status='failed', error=str(error)[:800])
                 except Exception as error:
                     update(status='failed', error=f'Research job failed ({type(error).__name__})')
+                finally:
+                    with self.lock:
+                        self.events.pop(key, None)
 
             self.pool.submit(execute)
             return dict(run)
 
-    def curriculum(self, evaluation, difficulty, pool, preset):
+    def curriculum(self, evaluation, difficulty, pool, preset, question=None):
         if evaluation['kind'] != 'evaluation' or evaluation['status'] != 'completed':
             raise ValueError('Select a completed visual evaluation')
-        eligible = [item for item in evaluation['result']['items'] if item['split'] != 'test']
+        eligible = [item for item in evaluation['result']['items'] if item['split'] != 'test' and (question is None or item['id'] == question)]
         failures = [item for item in eligible if item['failure'] not in (None, 'provider_error', 'malformed')]
         if not failures:
             raise ValueError('No measured training or validation failures can be used for adaptation')

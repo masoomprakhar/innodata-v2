@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import {
   Activity, AlertTriangle, ArrowDownToLine, Box, BrainCircuit, Camera, ChevronDown, ChevronRight, CloudRain, Crosshair,
   Database, FlaskConical, FolderOpen, Gauge, History, Layers3, Maximize, Mountain, Orbit, Pause, Play,
-  Plus, RefreshCw, RotateCcw, Save, ScanLine, Settings2, SlidersHorizontal, SplitSquareHorizontal, StepForward,
+  PanelLeftClose, PanelRightClose, Plus, RefreshCw, RotateCcw, Save, ScanLine, Settings2, SlidersHorizontal, SplitSquareHorizontal, StepForward,
   Sun, Trash2, Trophy, Wind, X,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
@@ -50,6 +50,8 @@ export default function Studio() {
   const router = useRouter();
   const { world, playing, mode, altitude, comparison, labels, resetView, set } = useStudio();
   const [active, setActive] = useState('World Studio');
+  const [controlsOpen, setControlsOpen] = useState(true);
+  const [telemetryOpen, setTelemetryOpen] = useState(true);
   const [preset, setPreset] = useState<Preset | null>(null);
   const [seed, setSeed] = useState<string | null>(null);
   const [draft, setDraft] = useState<Partial<Parameters>>({});
@@ -250,6 +252,18 @@ export default function Studio() {
   const timelineScale = Math.max(60, Math.ceil(elapsed / 60) * 60);
   const activeModule = modules.find((item) => item.name === active);
 
+  useEffect(() => {
+    function shortcut(event: KeyboardEvent) {
+      if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || modal || !world ||
+          (event.target instanceof HTMLElement && event.target.closest('button, a, input, select, textarea, [contenteditable=true]'))) return;
+      if (event.key === ' ') { event.preventDefault(); set({ playing: !playing }); }
+      else if (event.key === '[') setControlsOpen((value) => !value);
+      else if (event.key === ']') setTelemetryOpen((value) => !value);
+    }
+    window.addEventListener('keydown', shortcut);
+    return () => window.removeEventListener('keydown', shortcut);
+  }, [modal, playing, set, world]);
+
   function changeCamera(next: CameraMode) {
     set({ mode: next, altitude: cameraAltitudes[next], resetView: resetView + 1 });
   }
@@ -266,13 +280,15 @@ export default function Studio() {
       </div>
     </header>
 
-    <div className="workbench">
+    <div className={`workbench ${controlsOpen ? '' : 'without-controls'} ${telemetryOpen ? '' : 'without-telemetry'}`}>
       <nav className="rail" aria-label="Workspace modules">
         {modules.map(({ name: title, icon: Icon }) => <button type="button" key={title} title={title} aria-label={title} aria-current={active === title ? 'page' : undefined} onClick={() => {
           if (title === 'Visual Task Factory') router.push('/visual-task-factory');
-          else if (title === 'Dataset Explorer') router.push('/visual-task-factory?view=history');
+          else if (title === 'Dataset Explorer') router.push('/lab?panel=datasets');
           else if (title === 'Agent Training') router.push('/agent-training');
           else if (title === 'Research Lab') router.push('/research');
+          else if (title === 'Benchmark Arena') router.push('/lab');
+          else if (title === 'Experiment History') router.push('/lab?panel=experiments');
           else setActive(title);
         }}><Icon size={19} strokeWidth={1.7} /></button>)}
       </nav>
@@ -306,7 +322,9 @@ export default function Studio() {
 
       <main className="stage">
         <div className="stage-head"><div><div className="stage-kicker"><Box size={13} /> {active}</div><h1>{activeModule?.phase ? active : environment}</h1></div>
-          {!activeModule?.phase && <div className="stage-meta"><span className="state-badge" data-playing={playing}><i />{playing ? 'Running' : world ? 'Paused' : 'Initializing'}</span><span className="extent">640 × 512 m</span></div>}
+          {!activeModule?.phase && <div className="stage-meta"><span className="state-badge" data-playing={playing}><i />{playing ? 'Running' : world ? 'Paused' : 'Initializing'}</span><span className="extent">640 × 512 m</span>
+            <Button variant="icon" aria-pressed={controlsOpen} title="Toggle environment controls ([)" aria-label="Toggle environment controls" onClick={() => setControlsOpen(!controlsOpen)}><PanelLeftClose size={15} /></Button>
+            <Button variant="icon" aria-pressed={telemetryOpen} title="Toggle telemetry (])" aria-label="Toggle telemetry" onClick={() => setTelemetryOpen(!telemetryOpen)}><PanelRightClose size={15} /></Button></div>}
         </div>
         <div className="viewport" ref={viewport}>
           {world && <div className={`canvas-layout ${comparison ? 'is-comparing' : ''}`}>

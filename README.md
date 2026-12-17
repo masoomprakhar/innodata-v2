@@ -65,3 +65,16 @@ Run `uv run --extra learning python -m scripts.train_agents smoke --data-dir .ca
 Open [Research Lab](http://127.0.0.1:3000/research). Evaluate a dataset or a single visual question, train the predictive world model and VLA-lite on local demonstrations, run a simulated agent, branch a recording, generate failure-targeted scenarios, or compare cooperative coverage and dropout. The offline baseline and simulation work without provider keys. Use the learning extra for PyTorch checkpoints. See [setup and experiment details](docs/research-lab.md).
 
 [Research Lab screenshot](docs/screenshots/research-lab.png) · [CPU measurements](docs/experiments/step-4-cpu.json)
+
+## Benchmark Arena and delivery
+
+Open [Benchmark Arena](http://127.0.0.1:3000/lab) for synchronized controller comparisons, scientific evaluation, failure analysis, dataset validation, and experiment history. The [guided demo](http://127.0.0.1:3000/lab?panel=demo) connects the workflow from a riverside flood to recorded playback and dataset export.
+
+[Benchmark Arena screenshot](docs/screenshots/benchmark-arena.png) · [Scientific Evaluation screenshot](docs/screenshots/scientific-evaluation.png) · [Targeted validation dataset](docs/sample/step-5-targeted-validation.zip)
+
+- [Installation and Compose](INSTALLATION.md)
+- [API reference](API_REFERENCE.md) · [Architecture](ARCHITECTURE.md)
+- [Simulation](SIMULATION.md) · [Ground truth](GROUND_TRUTH.md) · [Dataset format](DATASET_FORMAT.md)
+- [Training](TRAINING.md) · [Evaluation](EVALUATION.md) · [Measured results](EXPERIMENT_RESULTS.md)
+- [Demo guide](DEMO_GUIDE.md) · [Submission](HACKATHON_SUBMISSION.md) · [Pitch outline](PITCH_DECK_OUTLINE.md)
+- [Limitations](LIMITATIONS.md) · [Roadmap](ROADMAP.md)

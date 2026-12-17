@@ -86,6 +86,24 @@ See [training contract and experiments](docs/agent-training.md) for the observat
 
 The Research Lab submits bounded background jobs through `/api/research`. Provider adapters receive only participant-facing observations and task context. Python validates model outputs before scoring answers or executing an action in `TerraForgeDroneEnv`. The world model and VLA-lite share recorded sensor data through the Parquet reader and use held-out world seeds. The learned planner uses an action-conditioned latent rollout and compares predicted outcomes with verified simulation transitions. Counterfactual replay restores snapshots across alternative sequences. The curriculum reads only eligible non-test predictions, records its source, and launches a targeted capture job. See [Research Lab](docs/research-lab.md) for model setup and experiment boundaries.
 
+## Final product integration
+
+```mermaid
+flowchart LR
+  Web[World Studio and Lab] --> API[Local FastAPI]
+  API --> Capture[Chromium capture worker]
+  API --> Agents[Flight and training workers]
+  API --> Bench[Matched-seed benchmark runner]
+  Capture --> Disk[Datasets, reports, and episodes]
+  Agents --> Disk
+  Bench --> Disk
+  Disk --> Science[Replay, integrity checks, and scientific evaluation]
+```
+
+The Benchmark Arena runs independent controllers with one immutable scenario specification and compares their ground-truth initial observations. Its playback fetches actual sensor frames at a common step. Scientific statistics use stored outcomes and provenance. The guided demo uses a bundled recorded dataset or generates a new dataset from the current seed, then records the actual benchmark and counterfactual results. Adaptation targets only eligible development failures.
+
+The loopback API enforces a bounded request body and allowed origins for writes and WebSocket connections. Background runs publish file-backed progress, can stop cooperatively, and clean up on service shutdown. Mutable artifacts live outside the application directories. Normal operation retains saved results for reproducibility. Deployment health and storage settings are in [Installation](INSTALLATION.md).
+
 ## Render implementation and limits
 
 Trees, roofs, building bodies, crops, and road details use instanced geometry. The terrain and water render in single meshes per layer. Water depth and connectivity come directly from the API. The GPU shader animates a visual ripple pattern. The built-in presets represent fictional sites. Rendering cost scales with the number of instances and simultaneous viewports. The bounded scene uses fixed geometry detail for Step 1. All visuals are procedural and all fonts are bundled via npm.

@@ -86,7 +86,7 @@ def demonstrations(run):
     folder = run.folder / 'demonstrations.json'
     if folder.exists():
         return read_json(folder)
-    human = [item for item in run.store.list() if item['source'] == 'human']
+    human = [item for item in run.store.list() if item['source'] == 'human' and item['world_seed'] < 2_000_000_000]
     selected = human[:20] if len(human) >= 2 else []
     if not selected:
         generator = np.random.default_rng(run.config.seed)
@@ -186,12 +186,13 @@ def reinforce(run):
     from .ppo import DroneExtractor
 
     _, device = setup_torch(run.config)
-    seeds = [int(value) for value in np.random.default_rng(run.config.seed).choice(99_000_000, size=12, replace=False)]
+    fixed = run.config.training_world_seed
+    seeds = [fixed] if fixed is not None else [int(value) for value in np.random.default_rng(run.config.seed).choice(99_000_000, size=12, replace=False)]
     holdout = holdout_seeds(seeds)
     config = run.config
 
     def make(index):
-        return lambda: TerraForgeDroneEnv(config.mission, world_seeds=seeds[index::config.environments])
+        return lambda: TerraForgeDroneEnv(config.mission, world_seeds=seeds[index::config.environments] or seeds)
 
     env = VecMonitor(DummyVecEnv([make(index) for index in range(config.environments)]))
     checkpoint = run.folder / 'policy.zip'

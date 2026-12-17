@@ -1,0 +1,93 @@
+{
+  "id": "4916225c57c2462a86c71104da30da40",
+  "config": {
+    "algorithm": "ppo",
+    "seed": 137,
+    "device": "cpu",
+    "epochs": 3,
+    "timesteps": 64,
+    "environments": 1,
+    "demos": 4,
+    "learning_rate": 0.0003,
+    "training_world_seed": 1753561130,
+    "mission": {
+      "preset": "village",
+      "seed": 1753561130,
+      "water_level": 8.600000000000001,
+      "max_steps": 27,
+      "required_cells": 50,
+      "required_assessments": 1,
+      "speed": 12.0,
+      "acceleration": 9.0,
+      "climb_speed": 6.0,
+      "max_altitude": 100.0,
+      "fov": 52.4,
+      "noise": 0.71,
+      "rewards": {
+        "coverage": 0.22,
+        "information": 0.1,
+        "assessment": 3.0,
+        "completion": 8.0,
+        "energy": 0.12,
+        "repeat": 0.15,
+        "collision": 2.0,
+        "incorrect": 1.0
+      }
+    }
+  },
+  "status": "completed",
+  "checkpoint": "policy.zip",
+  "parent": null,
+  "error": null,
+  "created_at": "2026-12-17T05:31:05.449478+00:00",
+  "device": "cpu",
+  "training_seeds": [
+    1753561130
+  ],
+  "eval_seeds": [
+    3900000001,
+    3900000008,
+    3900000015
+  ],
+  "measurements": [
+    {
+      "kind": "training",
+      "steps": 32,
+      "episodes": 1,
+      "mean_episode_reward": 0.5671069447328891,
+      "success_rate": 0.0,
+      "coverage": 0.2125,
+      "energy": 0.11190775460559199,
+      "collisions": 2
+    },
+    {
+      "kind": "training",
+      "steps": 64,
+      "episodes": 5,
+      "mean_episode_reward": 0.35630798509607503,
+      "success_rate": 0.0,
+      "coverage": 0.1625,
+      "energy": 0.056141001241993505,
+      "collisions": 2,
+      "loss": 1.509759783744812,
+      "value_loss": 3.0766329765319824,
+      "policy_gradient_loss": -0.0012508631334640086
+    },
+    {
+      "kind": "evaluation",
+      "policy": "ppo",
+      "seeds": [
+        3900000001,
+        3900000008,
+        3900000015
+      ],
+      "replay_ids": [],
+      "episodes": 3,
+      "mean_episode_reward": 8.407699551025019,
+      "success_rate": 0.0,
+      "coverage": 0.228125,
+      "energy": 0.19324725963680386,
+      "collisions": 2
+    }
+  ]
+}

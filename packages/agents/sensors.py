@@ -19,6 +19,7 @@ class CameraFrame:
     ids: np.ndarray
     cells: set[tuple[int, int]]
     matrix: list[float]
+    visible_water: bool
 
 
 class SensorScene:
@@ -57,6 +58,7 @@ class SensorScene:
                 bridge = road.deck[0] + t * (road.deck[1] - road.deck[0])
                 self.height[inside] = np.maximum(self.height[inside], bridge[inside])
         wet = (depth > 0) & (self.height < world.flood.surface)
+        self.water = wet.copy()
         self.height[wet] = world.flood.surface
         shade = np.clip(depth[wet] * 6, 0, 52).astype(np.uint8)
         self.colors[wet] = np.stack([34 - shade // 3, 139 - shade, 156 - shade // 2], axis=1)
@@ -70,12 +72,14 @@ class SensorScene:
             self.height[inside] = roof
             self.colors[inside] = {'hospital': (204, 175, 151), 'shelter': (91, 155, 128)}.get(entry.kind, palette[entry.style])
             self.ids[inside] = index
+            self.water[inside] = False
         for tree in world.layout.trees:
             col, row = self.cell(tree.x, tree.z)
             top = tree.base + tree.size
             if self.height[row, col] < top and not self.ids[row, col]:
                 self.height[row, col] = top
                 self.colors[row, col] = (44, 87 + tree.style * 5, 49)
+                self.water[row, col] = False
         self.collision_height = self.height.copy()
         self.total_coverage = int(np.prod(np.ceil(self.extent / self.coverage_grid)))
 
@@ -119,4 +123,4 @@ class SensorScene:
         matrix = np.eye(4)
         matrix[:3, :3] = np.column_stack([right, up, -forward])
         matrix[:3, 3] = position
-        return CameraFrame(rgb, depth[..., None], ids, cells, matrix.ravel(order='F').tolist())
+        return CameraFrame(rgb, depth[..., None], ids, cells, matrix.ravel(order='F').tolist(), bool((visible & self.water[a, b]).any()))

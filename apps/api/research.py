@@ -65,6 +65,7 @@ class Curriculum(Schema):
     difficulty: int = Field(default=5, ge=1, le=10)
     pool: Literal['train', 'adaptive_validation'] = 'train'
     preset: Preset = 'village'
+    question: str | None = Field(default=None, max_length=32)
 
 
 def router(studio):
@@ -89,6 +90,10 @@ def router(studio):
     @routes.get('/runs/{key}')
     def status(key: UUID):
         return checked(studio.get, key.hex)
+
+    @routes.post('/runs/{key}/cancel')
+    def cancel(key: UUID):
+        return checked(studio.cancel, key.hex)
 
     @routes.post('/evaluation', status_code=202)
     def evaluate(options: Evaluation):
@@ -134,7 +139,7 @@ def router(studio):
     @routes.post('/curriculum', status_code=201)
     def adapt(options: Curriculum):
         result = checked(studio.get, options.evaluation.hex)
-        return checked(studio.curriculum, result, options.difficulty, options.pool, options.preset)
+        return checked(studio.curriculum, result, options.difficulty, options.pool, options.preset, options.question)
 
     @routes.post('/cooperation', status_code=202)
     def team(options: Team):

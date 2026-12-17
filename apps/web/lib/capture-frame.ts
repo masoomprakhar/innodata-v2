@@ -4,7 +4,7 @@ import type { CameraMode, World } from './world';
 
 export type CaptureRequest = { world: World; view: CameraMode; width: number; height: number; angle: number };
 
-function rawMaterial(labels: SensorLabel[]) {
+function rawMaterial(labels: SensorLabel[], near: number, far: number) {
   const columns = Math.max(1, Math.min(1024, labels.length));
   const rows = Math.max(1, Math.ceil(labels.length / columns));
   const channels = new Float32Array(columns * rows * 4);
@@ -13,9 +13,8 @@ function rawMaterial(labels: SensorLabel[]) {
   map.needsUpdate = true;
   const material = new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3, toneMapped: false, dithering: false,
-    uniforms: { labels: { value: map } },
+    uniforms: { labels: { value: map }, cameraNear: { value: near }, cameraFar: { value: far } },
     vertexShader: `flat out int labelIndex;
-      out float cameraDepth;
       void main() {
         vec4 p = vec4(position, 1.0);
         labelIndex = 0;
@@ -23,22 +22,23 @@ function rawMaterial(labels: SensorLabel[]) {
           p = instanceMatrix * p;
           labelIndex = gl_InstanceID;
         #endif
-        vec4 viewPosition = modelViewMatrix * p;
-        cameraDepth = -viewPosition.z;
-        gl_Position = projectionMatrix * viewPosition;
+        gl_Position = projectionMatrix * (modelViewMatrix * p);
       }`,
     fragmentShader: `precision highp float;
       precision highp int;
       uniform highp sampler2D labels;
+      uniform float cameraNear;
+      uniform float cameraFar;
       flat in int labelIndex;
-      in float cameraDepth;
       layout(location = 0) out vec4 encodedLabel;
       layout(location = 1) out vec4 encodedDepth;
       void main() {
         int columns = textureSize(labels, 0).x;
         vec2 label = texelFetch(labels, ivec2(labelIndex % columns, labelIndex / columns), 0).rg;
         uint id = uint(label.x);
-        uint mm = uint(round(cameraDepth * 1000.0));
+        // Undo the perspective depth transform using the rasterized depth value.
+        float forwardDepth = cameraNear * cameraFar / mix(cameraFar, cameraNear, clamp(gl_FragCoord.z, 0.0, 1.0));
+        uint mm = uint(round(forwardDepth * 1000.0));
         encodedLabel = vec4(float(id & 255u), float((id >> 8u) & 255u), label.y, 255.0) / 255.0;
         encodedDepth = vec4(float(mm & 255u), float((mm >> 8u) & 255u), float((mm >> 16u) & 255u), 255.0) / 255.0;
       }`,
@@ -93,7 +93,7 @@ export function captureFrame(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
     renderer.setClearColor(0, 1);
     scene.traverse((object) => {
       if (!(object instanceof THREE.Mesh) || !object.userData.sensorLabels) return;
-      const pass = rawMaterial(object.userData.sensorLabels);
+      const pass = rawMaterial(object.userData.sensorLabels, camera.near, camera.far);
       labels.push({ mesh: object, original: object.material, pass });
       object.material = pass.material;
     });

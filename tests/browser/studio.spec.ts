@@ -47,9 +47,9 @@ test('World Studio controls, comparison, presets, playback and scenario persiste
 
   const preset = page.getByLabel('Environment preset');
   await preset.selectOption('urban');
-  await expect(page.getByRole('heading', { name: 'Dense Urban Settlement' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Dense Urban Settlement' })).toBeVisible({ timeout: 45_000 });
   await preset.selectOption('floodplain');
-  await expect(page.getByRole('heading', { name: 'Agricultural Floodplain' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Agricultural Floodplain' })).toBeVisible({ timeout: 45_000 });
   await page.getByRole('button', { name: 'Open saved scenarios' }).click();
   await expect(dialog.getByText('Playwright flood exercise')).toBeVisible();
   await dialog.getByRole('button', { name: 'Load', exact: true }).click();

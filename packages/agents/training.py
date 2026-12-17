@@ -16,6 +16,7 @@ class TrainConfig(Schema):
     environments: int = Field(default=1, ge=1, le=4)
     demos: int = Field(default=4, ge=2, le=20)
     learning_rate: float = Field(default=.0003, gt=0, le=.05)
+    training_world_seed: Seed | None = Field(default=None, ge=1_000_000_000, le=1_999_999_999)
     mission: MissionConfig = Field(default_factory=lambda: MissionConfig(max_steps=32))
 
 

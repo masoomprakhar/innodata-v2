@@ -20,6 +20,8 @@ from packages.simulation.schema import (
 )
 
 from .agents import router as agent_router
+from .middleware import LocalRequestLimits, workspace_origins
+from .product import router as product_router
 from .research import router as research_router
 from .storage import ScenarioStore
 from .task_factory import router as task_factory_router
@@ -53,7 +55,9 @@ def create_app(database_url: str | None = None, dataset_path=None, agent_path=No
     app.include_router(task_factory_router(datasets))
     app.include_router(agent_router(agents))
     app.include_router(research_router(research))
-    app.add_middleware(CORSMiddleware, allow_origins=['http://127.0.0.1:3000', 'http://localhost:3000'],
+    app.include_router(product_router(research))
+    app.add_middleware(LocalRequestLimits)
+    app.add_middleware(CORSMiddleware, allow_origins=workspace_origins(),
                        allow_methods=['*'], allow_headers=['*'])
 
     def lookup(key: str) -> Simulation:
@@ -145,6 +149,9 @@ def create_app(database_url: str | None = None, dataset_path=None, agent_path=No
 
     @app.websocket('/ws/simulation/{key}')
     async def observe(ws: WebSocket, key: str):
+        if ws.headers.get('origin') and ws.headers['origin'] not in workspace_origins():
+            await ws.close(code=1008)
+            return
         await ws.accept()
         revision = -1
         try:

@@ -50,6 +50,14 @@ See [training and reproduction commands](docs/agent-training.md). The smoke expe
 
 See [Research Lab setup and experiment details](docs/research-lab.md). Cloud credentials and optional local foundation-model weights were unavailable for the live run. Local heuristic and trained policy paths use simulated sensor data and run without provider keys.
 
-## Later steps
+## Step 5 — Product integration, benchmark, and deployment
 
-Final integration and benchmark deployment require separate phase approval.
+- Benchmark Arena runs two to four controllers from matched initial observations and provides synchronized RGB, depth, trajectories, telemetry, and exports.
+- Scientific Evaluation reads measured outcomes. Dataset Explorer validates multimodal files and provenance. Failure Analysis opens the question’s evidence and seeds new scenarios from eligible development errors. Experiment History compares saved configurations and metrics.
+- Guided Demo connects seeded flood generation, human and baseline visual scoring, two flights, a replay branch, targeted validation capture, optional PPO on a separate training scenario, and exports.
+- Native startup scripts, Dockerfiles, Compose services, persistent storage, local origin and body limits, request diagnostics, and final submission and presentation documents are included.
+- On the matched riverside scenario, fixed sweep completed the mission with 32.8% coverage. Random exploration finished with 16.9% coverage and an incomplete outcome. Targeted PPO completed 64 CPU training steps and succeeded in zero of three held-out missions. Its archived checkpoint reloaded on CPU and the targeted validation export passed integrity checks.
+- Twenty-seven Python tests, seven distinct Chrome workflows, frontend lint and type checks, Ruff, and the production build passed. The browser runs covered recorded and live guided demos, separately seeded PPO training, dataset export, and the earlier studios. Docker and GPU runtime verification require Docker on a compatible host. Live external vision providers require configured credentials or model weights.
+- The Windows launcher served World Studio, Benchmark Arena, Guided Demo, and the API health endpoint at `http://127.0.0.1:3000`. A local comparison also loaded all four learned controller types and reproduced their shared starting observation.
+
+[Measured results](EXPERIMENT_RESULTS.md) · [Installation](INSTALLATION.md) · [Demo guide](DEMO_GUIDE.md)

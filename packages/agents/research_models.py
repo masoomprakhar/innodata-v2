@@ -68,7 +68,7 @@ class VLA(nn.Module):
 def split_episodes(store):
     groups = {}
     for item in store.list():
-        if item['source'] in ('human', 'heuristic') and item['world_seed'] < 3_000_000_000:
+        if item['source'] in ('human', 'heuristic') and item['world_seed'] < 2_000_000_000:
             groups.setdefault(item['world_seed'], []).append(item)
     seeds = sorted(groups)[-12:]
     if len(seeds) < 3:

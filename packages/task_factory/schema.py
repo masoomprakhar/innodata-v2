@@ -40,6 +40,7 @@ class DatasetConfig(Schema):
     splits: Split = Field(default_factory=Split)
     storage_limit_mb: int = Field(default=256, ge=16, le=2048)
     scenario_parameters: Parameters | None = None
+    fixed_world_seed: Seed | None = None
     curriculum_pool: Literal['train', 'adaptive_validation'] | None = None
 
     @property
@@ -56,8 +57,8 @@ class DatasetConfig(Schema):
 
     @model_validator(mode='after')
     def combinations(self):
-        if self.curriculum_pool and (self.environments != 1 or len(self.presets) != 1):
-            raise ValueError('Curriculum jobs use one targeted environment')
+        if (self.curriculum_pool or self.fixed_world_seed is not None) and (self.environments != 1 or len(self.presets) != 1):
+            raise ValueError('A fixed world seed requires one environment and one preset')
         for values in (self.presets, self.categories, self.viewpoints, self.difficulty):
             if len(set(values)) != len(values):
                 raise ValueError('Selections may not contain duplicates')

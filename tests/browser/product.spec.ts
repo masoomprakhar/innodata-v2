@@ -1,0 +1,57 @@
+import { expect, test } from '@playwright/test';
+
+test('guided demo produces verified results, matched playback, a branch and an export', async ({ page }) => {
+  test.setTimeout(270_000);
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (entry) => { if (entry.type() === 'error') errors.push(`${entry.text()} (${entry.location().url})`); });
+  await page.goto('/lab?panel=demo');
+  await page.getByRole('button', { name: 'Use recorded dataset' }).click();
+  const next = page.getByRole('button', { name: 'Continue demo' });
+  await expect(next).toBeEnabled({ timeout: 45000 });
+  await next.click();
+  await page.getByLabel('Your answer').fill('0');
+  await page.getByRole('button', { name: 'Score answer and run RGB baseline' }).click();
+  await expect(page.getByText('Offline RGB heuristic on this question', { exact: false })).toBeVisible({ timeout: 90000 });
+  await next.click();
+  await page.getByRole('button', { name: 'Run demo comparison' }).click();
+  await expect(page.getByRole('button', { name: 'Play comparison' })).toBeVisible({ timeout: 90000 });
+  await expect(page.getByRole('img', { name: 'Fixed sweep camera view' })).toBeVisible();
+  await page.getByRole('slider', { name: 'Comparison step' }).focus();
+  await page.keyboard.press('End');
+  await expect(page.getByText('16 / 16')).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Fixed sweep camera view' })).toBeVisible();
+  await page.screenshot({ path: 'docs/screenshots/benchmark-arena.png' });
+  await next.click();
+  await page.getByRole('button', { name: 'Replay alternative actions' }).click();
+  await expect(page.getByRole('img', { name: 'Alternative branch' })).toBeVisible({ timeout: 55000 });
+  await next.click();
+  await page.getByRole('button', { name: 'Generate targeted validation dataset' }).click();
+  await expect(page.getByText('6 sensor frames and 3 verified questions ready.')).toBeVisible({ timeout: 100000 });
+  if (process.env.TERRAFORGE_TEST_LEARNING === '1') {
+    await page.getByRole('button', { name: 'Train PPO on a separate targeted training scenario' }).click();
+    await expect(page.getByText(/Targeted checkpoint trained and evaluated/)).toBeVisible({ timeout: 120000 });
+  }
+  await next.click();
+  await expect(page.getByRole('link', { name: 'Download benchmark JSON' })).toBeVisible();
+  const download = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'Download targeted dataset' }).click();
+  expect((await download).suggestedFilename()).toBe('dataset.zip');
+  await page.getByRole('button', { name: 'Scientific Evaluation' }).click();
+  await expect(page.getByRole('heading', { name: 'Model leaderboard' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: /heuristic · / })).toBeVisible();
+  const completion = page.getByRole('table').filter({ has: page.getByRole('columnheader', { name: 'Completion rate' }) });
+  await expect(completion.getByRole('row').filter({ hasText: 'Fixed sweep' })).toContainText('1 / 1');
+  if (process.env.TERRAFORGE_TEST_LEARNING === '1') await expect(page.getByText(/Held-out evaluation after training · 3 missions/)).toBeVisible();
+  await page.screenshot({ path: 'docs/screenshots/scientific-evaluation.png' });
+  await page.getByRole('button', { name: 'Failure Analysis', exact: true }).click();
+  await expect(page.getByRole('img', { name: 'Original observation' })).toBeVisible();
+  await page.getByRole('button', { name: 'Dataset Explorer', exact: true }).click();
+  await page.getByRole('button', { name: 'Validate dataset' }).click();
+  await expect(page.getByRole('status')).toContainText('Validation passed', { timeout: 45000 });
+  await page.getByRole('button', { name: 'Experiment History', exact: true }).click();
+  await expect(page.getByText('Guided demo · Riverside comparison', { exact: false })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  expect(errors).toEqual([]);
+});

@@ -1,0 +1,148 @@
+{
+  "id": "d008fc04326140e28f7f3f6b5a3f0429",
+  "created_at": "2026-12-17T05:52:05.994938+00:00",
+  "name": "Learned controllers startup check",
+  "mission": {
+    "preset": "village",
+    "seed": 3900000001,
+    "water_level": 7.5,
+    "max_steps": 8,
+    "required_cells": 16,
+    "required_assessments": 1,
+    "speed": 12.0,
+    "acceleration": 9.0,
+    "climb_speed": 6.0,
+    "max_altitude": 100.0,
+    "fov": 65.0,
+    "noise": 0.12,
+    "rewards": {
+      "coverage": 0.22,
+      "information": 0.1,
+      "assessment": 3.0,
+      "completion": 8.0,
+      "energy": 0.12,
+      "repeat": 0.15,
+      "collision": 2.0,
+      "incorrect": 1.0
+    }
+  },
+  "identical_initial_observations": true,
+  "agents": [
+    {
+      "agent": "bc",
+      "label": "Behaviour cloning",
+      "episode": "70de5af63a2242a1bed4d761cfc036c0",
+      "checkpoint": "8edc673f-e218-444b-a20a-40960812c42b",
+      "metrics": {
+        "steps": 8,
+        "elapsed": 8.0,
+        "coverage": 0.121875,
+        "observed_regions": 39,
+        "assessments": 0,
+        "collisions": 0,
+        "energy": 0.02799999999999958,
+        "total_reward": -8.336,
+        "outcome": "timeout",
+        "reward_breakdown": {
+          "coverage": 0.0,
+          "information": 0.0,
+          "assessment": 0.0,
+          "completion": 0.0,
+          "energy": -0.042,
+          "repeated": 0.0,
+          "collision": 0.0,
+          "incorrect": -1
+        },
+        "success": false
+      },
+      "elapsed_ms": 6315
+    },
+    {
+      "agent": "ppo",
+      "label": "PPO",
+      "episode": "f73d90a5834647ef8812331861922d36",
+      "checkpoint": "25ebeb4a-8a18-4ce0-ab40-86cb711fe8aa",
+      "metrics": {
+        "steps": 8,
+        "elapsed": 8.0,
+        "coverage": 0.36875,
+        "observed_regions": 118,
+        "assessments": 0,
+        "collisions": 0,
+        "energy": 0.03599999999999959,
+        "total_reward": 20.148,
+        "outcome": "timeout",
+        "reward_breakdown": {
+          "coverage": 1.54,
+          "information": 0.4,
+          "assessment": 0.0,
+          "completion": 0.0,
+          "energy": -0.054,
+          "repeated": 0.0,
+          "collision": 0.0,
+          "incorrect": 0.0
+        },
+        "success": false
+      },
+      "elapsed_ms": 4084
+    },
+    {
+      "agent": "vla",
+      "label": "VLA-lite",
+      "episode": "b6bc8c0de83843d98cbc6fc5cce39a4f",
+      "checkpoint": null,
+      "metrics": {
+        "steps": 8,
+        "elapsed": 8.0,
+        "coverage": 0.215625,
+        "observed_regions": 69,
+        "assessments": 0,
+        "collisions": 0,
+        "energy": 0.06985000000000019,
+        "total_reward": 8.3618,
+        "outcome": "timeout",
+        "reward_breakdown": {
+          "coverage": 0.88,
+          "information": 0.4,
+          "assessment": 0.0,
+          "completion": 0.0,
+          "energy": -0.10680000000000002,
+          "repeated": 0.0,
+          "collision": 0.0,
+          "incorrect": 0.0
+        },
+        "success": false
+      },
+      "elapsed_ms": 490
+    },
+    {
+      "agent": "planner",
+      "label": "World-model planner",
+      "episode": "d7362651866a49e89733edcce4edd01a",
+      "checkpoint": null,
+      "metrics": {
+        "steps": 8,
+        "elapsed": 8.0,
+        "coverage": 0.36875,
+        "observed_regions": 118,
+        "assessments": 0,
+        "collisions": 0,
+        "energy": 0.03599999999999959,
+        "total_reward": 20.148,
+        "outcome": "timeout",
+        "reward_breakdown": {
+          "coverage": 1.54,
+          "information": 0.4,
+          "assessment": 0.0,
+          "completion": 0.0,
+          "energy": -0.054,
+          "repeated": 0.0,
+          "collision": 0.0,
+          "incorrect": 0.0
+        },
+        "success": false
+      },
+      "elapsed_ms": 613
+    }
+  ]
+}
